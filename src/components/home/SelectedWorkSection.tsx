@@ -129,7 +129,7 @@ function ProjectMockupCard({ project }: { project: ProjectItem }) {
   );
 }
 
-export function SelectedWorkSection() {
+export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -346,17 +346,19 @@ export function SelectedWorkSection() {
       </div>
 
       {/* Bottom See More Projects CTA */}
-      <div className="mt-14 flex justify-center">
-        <Link
-          to="/projects"
-          className="group inline-flex items-center gap-3 text-sm font-medium text-zinc-500 transition-colors hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
-        >
-          <span>See more projects</span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] transition-transform duration-300 group-hover:translate-x-1 group-hover:border-[var(--border-hover)]">
-            <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </Link>
-      </div>
+      {showSeeMore && (
+        <div className="mt-14 flex justify-center">
+          <Link
+            to="/projects"
+            className="group inline-flex items-center gap-3 text-sm font-medium text-zinc-500 transition-colors hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
+          >
+            <span>See more projects</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] transition-transform duration-300 group-hover:translate-x-1 group-hover:border-[var(--border-hover)]">
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

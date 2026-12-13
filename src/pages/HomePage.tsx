@@ -7,6 +7,8 @@ import { CrossingRibbons } from "@/components/home/CrossingRibbons";
 import { QuickGlanceSection } from "@/components/home/QuickGlanceSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { CurtainsSection } from "@/components/home/CurtainsSection";
+import { CTASection } from "@/components/common/CTASection";
+import { Footer } from "@/components/layout/Footer";
 
 export function HomePage() {
   return (
@@ -19,6 +21,8 @@ export function HomePage() {
       <QuickGlanceSection />
       <TestimonialsSection />
       <CurtainsSection />
+      <CTASection />
+      <Footer />
     </PageTransition>
   );
 }
