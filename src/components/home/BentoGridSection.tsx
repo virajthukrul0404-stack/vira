@@ -14,10 +14,12 @@ import {
   Navigation,
   Phone,
   Send,
+  Shuffle,
   Sparkles,
   Video,
 } from "lucide-react";
 import { siteContent } from "@/data/content";
+import type { CubeSceneHandle, CubeStatusState } from "@/components/three/CubeScene";
 import { DirectMailBox } from "@/components/common/DirectMailBox";
 import { LazyInView } from "@/components/common/LazyInView";
 import { Clock24Hour } from "./Clock24Hour";
@@ -53,6 +55,11 @@ export function BentoGridSection() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [showMailboxBack, setShowMailboxBack] = useState(false);
+  const cubeRef = useRef<CubeSceneHandle>(null);
+  const [cubeStatus, setCubeStatus] = useState<CubeStatusState>({
+    isMixing: false,
+    isSolved: false,
+  });
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -165,24 +172,50 @@ export function BentoGridSection() {
               </p>
             </div>
 
-            {/* 3D Cube with grey radial spotlight */}
-            <div className="relative mx-auto my-2 flex aspect-square w-48 max-w-full items-center justify-center overflow-visible sm:w-52">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,transparent_68%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
-              />
-              <LazyInView
-                className="h-full w-full overflow-visible"
-                fallback={
-                  <div className="flex h-full w-full items-center justify-center">
-                    <div className="h-24 w-24 rotate-12 rounded-2xl border border-white/10 bg-white/5" />
-                  </div>
-                }
-              >
-                <Suspense fallback={null}>
-                  <CubeScene />
-                </Suspense>
-              </LazyInView>
+            {/* 3D Rubik's Cube with grey radial spotlight + Randomize & status */}
+            <div className="my-1 flex flex-col items-center">
+              <div className="relative mx-auto flex aspect-square w-44 max-w-full items-center justify-center overflow-visible sm:w-48">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,transparent_68%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+                />
+                <LazyInView
+                  className="h-full w-full overflow-visible"
+                  fallback={
+                    <div className="flex h-full w-full items-center justify-center">
+                      <div className="h-24 w-24 rotate-12 rounded-2xl border border-white/10 bg-white/5" />
+                    </div>
+                  }
+                >
+                  <Suspense fallback={null}>
+                    <CubeScene ref={cubeRef} onStatusChange={setCubeStatus} />
+                  </Suspense>
+                </LazyInView>
+              </div>
+
+              <div className="mt-1.5 flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={cubeStatus.isMixing}
+                  onClick={() => cubeRef.current?.randomize()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-black/[0.04] px-3.5 py-1 text-[11px] font-medium text-[var(--text-primary)] backdrop-blur-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:translate-y-[1px] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/[0.05] dark:text-white"
+                >
+                  <Shuffle className={`h-3 w-3 ${cubeStatus.isMixing ? "animate-spin" : ""}`} />
+                  <span>
+                    {cubeStatus.isMixing
+                      ? siteContent.bento.profileCard.mixingLabel
+                      : siteContent.bento.profileCard.randomizeLabel}
+                  </span>
+                </button>
+                <p
+                  aria-live="polite"
+                  className="text-center font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500"
+                >
+                  {cubeStatus.isSolved
+                    ? siteContent.bento.profileCard.statusSolved
+                    : siteContent.bento.profileCard.statusHint}
+                </p>
+              </div>
             </div>
 
             {/* Social Icons */}

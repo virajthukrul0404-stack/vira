@@ -222,6 +222,12 @@ export const siteContent = {
       firstName: "Viraj",
       lastName: "Thukrul",
       locationLabel: "MUMBAI, IN",
+      randomizeLabel: "Randomize",
+      mixingLabel: "Mixing…",
+      statusHint: "DRAG TO ROTATE · DRAG A FACE TO TURN",
+      statusSolved: "SOLVED ✓",
+      cubeAriaLabel:
+        "Interactive 3x3 Rubik's cube — drag empty space to rotate, drag a face to turn a layer",
     },
     centerCard: {
       eyebrow: "REAL-TIME SYSTEMS",
