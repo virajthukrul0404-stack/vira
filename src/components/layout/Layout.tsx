@@ -6,6 +6,20 @@ import { Navbar } from "./Navbar";
 import { ScrollHandle } from "./ScrollHandle";
 import { CommandPalette } from "./CommandPalette";
 
+const routeTitles: Record<string, string> = {
+  "/": "Viraj Thukrul — Full-Stack & AI Developer",
+  "/about": "About | Viraj Thukrul",
+  "/projects": "Work | Viraj Thukrul",
+  "/blogs": "Blogs | Viraj Thukrul",
+  "/uses": "Uses | Viraj Thukrul",
+  "/guestbook": "Guestbook | Viraj Thukrul",
+  "/links": "Links | Viraj Thukrul",
+  "/book-call": "Book a Call | Viraj Thukrul",
+  "/contact": "Contact | Viraj Thukrul",
+  "/privacy": "Privacy Policy | Viraj Thukrul",
+  "/terms": "Terms & Conditions | Viraj Thukrul",
+};
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
@@ -13,6 +27,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = routeTitles[location.pathname] ?? "Viraj Thukrul";
   }, [location.pathname]);
 
   useEffect(() => {
