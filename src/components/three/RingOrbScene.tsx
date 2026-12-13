@@ -1,134 +1,229 @@
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import { useCallback, useEffect, useId, useRef } from "react";
+import gsap from "gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSceneVisible } from "@/components/common/LazyInView";
 
-function WobbleRing({
-  pointer,
-}: {
-  pointer: React.MutableRefObject<{ x: number; y: number }>;
-}) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const reducedMotion = useReducedMotion();
-
-  const geometry = useMemo(() => new THREE.TorusGeometry(1.15, 0.085, 32, 140), []);
-  const basePositions = useMemo(() => {
-    const arr = geometry.attributes.position.array as Float32Array;
-    return new Float32Array(arr);
-  }, [geometry]);
-
-  // Vertex colors for blue -> indigo -> purple -> cyan rim glow
-  useMemo(() => {
-    const count = geometry.attributes.position.count;
-    const colors = new Float32Array(count * 3);
-    const c1 = new THREE.Color("#38bdf8");
-    const c2 = new THREE.Color("#6366f1");
-    const c3 = new THREE.Color("#c084fc");
-
-    for (let i = 0; i < count; i++) {
-      const x = basePositions[i * 3];
-      const y = basePositions[i * 3 + 1];
-      const angle = (Math.atan2(y, x) + Math.PI) / (Math.PI * 2);
-      const col = new THREE.Color();
-      if (angle < 0.5) {
-        col.lerpColors(c1, c2, angle * 2);
-      } else {
-        col.lerpColors(c2, c3, (angle - 0.5) * 2);
-      }
-      colors[i * 3] = col.r;
-      colors[i * 3 + 1] = col.g;
-      colors[i * 3 + 2] = col.b;
-    }
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  }, [geometry, basePositions]);
-
-  useFrame((state) => {
-    if (!meshRef.current) return;
-    if (reducedMotion) return;
-    const t = state.clock.elapsedTime;
-    const posAttr = geometry.attributes.position;
-    const arr = posAttr.array as Float32Array;
-
-    for (let i = 0; i < arr.length; i += 3) {
-      const bx = basePositions[i];
-      const by = basePositions[i + 1];
-      const bz = basePositions[i + 2];
-      const angle = Math.atan2(by, bx);
-
-      const wobble =
-        Math.sin(angle * 4 + t * 2.1) * 0.065 +
-        Math.cos(angle * 6 - t * 1.6) * 0.04;
-
-      arr[i] = bx * (1 + wobble);
-      arr[i + 1] = by * (1 + wobble);
-      arr[i + 2] = bz + Math.sin(angle * 3 + t * 1.8) * 0.05;
-    }
-
-    posAttr.needsUpdate = true;
-    geometry.computeVertexNormals();
-
-    meshRef.current.rotation.z += 0.004;
-    meshRef.current.rotation.x = THREE.MathUtils.lerp(
-      meshRef.current.rotation.x,
-      pointer.current.y * 0.35,
-      0.06
-    );
-    meshRef.current.rotation.y = THREE.MathUtils.lerp(
-      meshRef.current.rotation.y,
-      pointer.current.x * 0.35,
-      0.06
-    );
-  });
-
-  return (
-    <mesh ref={meshRef} geometry={geometry}>
-      <meshStandardMaterial
-        vertexColors
-        emissive="#6366f1"
-        emissiveIntensity={0.95}
-        roughness={0.2}
-        metalness={0.4}
-      />
-    </mesh>
-  );
+interface RingOrbSceneProps {
+  onTouchPreview?: () => void;
 }
 
-export default function RingOrbScene() {
-  const pointer = useRef({ x: 0, y: 0 });
+const POINTS_COUNT = 64;
+const VIEWBOX_SIZE = 200;
+const CENTER = VIEWBOX_SIZE / 2;
+const BASE_RADIUS = 70;
+const WOBBLE_RATIO = 0.125; // ~12.5% radial wobble (within 10-14%)
+const HOVER_PADDING_PX = 20;
+
+/**
+ * Convert a closed loop of (x, y) points into a smooth C2 cubic Bezier SVG path
+ * using Catmull-Rom spline interpolation.
+ */
+function buildClosedSplinePath(points: { x: number; y: number }[]): string {
+  const n = points.length;
+  if (n < 3) return "";
+
+  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = points[(i - 1 + n) % n];
+    const p1 = points[i];
+    const p2 = points[(i + 1) % n];
+    const p3 = points[(i + 2) % n];
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return `${d} Z`;
+}
+
+export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
+  const gradId = useId().replace(/:/g, "");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mainPathRef = useRef<SVGPathElement>(null);
+  const glowStrokeRef = useRef<SVGPathElement>(null);
+  const innerGlowRef = useRef<HTMLDivElement>(null);
+
+  const reducedMotion = useReducedMotion();
   const isVisible = useSceneVisible();
+
+  const ampRef = useRef({ value: 1 });
+  const isCircleRef = useRef(false);
+  const touchTimerRef = useRef<number | null>(null);
+  const timeRef = useRef(0);
+
+  const setCircleState = useCallback((toCircle: boolean) => {
+    if (isCircleRef.current === toCircle) return;
+    isCircleRef.current = toCircle;
+    gsap.to(ampRef.current, {
+      value: toCircle ? 0 : 1,
+      duration: 0.6,
+      ease: "power3.out",
+      overwrite: true,
+    });
+  }, []);
+
+  // Cleanup touch timer on unmount
+  useEffect(() => {
+    return () => {
+      if (touchTimerRef.current !== null) {
+        window.clearTimeout(touchTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Main 60fps SVG blob animation loop, paused when off-screen
+  useEffect(() => {
+    if (!isVisible) return;
+
+    let rafId = 0;
+    let lastTs = performance.now();
+    const speedScale = reducedMotion ? 0.25 : 1;
+
+    const points: { x: number; y: number }[] = Array.from(
+      { length: POINTS_COUNT },
+      () => ({ x: 0, y: 0 })
+    );
+
+    const renderFrame = (now: number) => {
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+      timeRef.current += dt * speedScale;
+
+      const t = timeRef.current;
+      const amp = ampRef.current.value;
+
+      for (let i = 0; i < POINTS_COUNT; i++) {
+        const theta = (i / POINTS_COUNT) * Math.PI * 2;
+        // Layered incommensurate time frequencies so the organic contour never visibly repeats
+        const n1 = Math.sin(theta * 2 + t * 1.15);
+        const n2 = Math.cos(theta * 3 - t * 0.79 * Math.SQRT2);
+        const n3 = Math.sin(theta * 5 + t * 0.53 * 1.6180339);
+        const n4 = Math.cos(theta * 7 - t * 0.37 * Math.E);
+        const noise = n1 * 0.42 + n2 * 0.3 + n3 * 0.18 + n4 * 0.1;
+
+        const r = BASE_RADIUS * (1 + amp * WOBBLE_RATIO * noise);
+        points[i].x = CENTER + Math.cos(theta) * r;
+        points[i].y = CENTER + Math.sin(theta) * r;
+      }
+
+      const d = buildClosedSplinePath(points);
+      if (mainPathRef.current) {
+        mainPathRef.current.setAttribute("d", d);
+      }
+      if (glowStrokeRef.current) {
+        glowStrokeRef.current.setAttribute("d", d);
+        glowStrokeRef.current.style.opacity = String(0.32 + amp * 0.28);
+      }
+      if (innerGlowRef.current) {
+        // Tighter, crisper glow when snapped to a perfect circle
+        const scale = 0.86 + amp * 0.14;
+        innerGlowRef.current.style.opacity = String(0.65 + amp * 0.35);
+        innerGlowRef.current.style.transform = `scale(${scale.toFixed(3)})`;
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+    return () => cancelAnimationFrame(rafId);
+  }, [isVisible, reducedMotion]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const visualRingRadius = (BASE_RADIUS / VIEWBOX_SIZE) * rect.width;
+    const dist = Math.hypot(dx, dy);
+    setCircleState(dist <= visualRingRadius + HOVER_PADDING_PX);
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    setCircleState(false);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "touch") return;
+    onTouchPreview?.();
+    if (touchTimerRef.current !== null) {
+      window.clearTimeout(touchTimerRef.current);
+      touchTimerRef.current = null;
+    }
+    const nextState = !isCircleRef.current;
+    setCircleState(nextState);
+    if (nextState) {
+      touchTimerRef.current = window.setTimeout(() => {
+        setCircleState(false);
+        touchTimerRef.current = null;
+      }, 1500);
+    }
+  };
 
   return (
     <div
-      className="relative h-full w-full"
-      onMouseMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        pointer.current = {
-          x: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
-          y: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
-        };
-      }}
-      onMouseLeave={() => {
-        pointer.current = { x: 0, y: 0 };
-      }}
+      ref={containerRef}
+      className="relative h-full w-full select-none"
     >
+      {/* Bounding circle + 20px padded pointer hit area */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.38)_0%,rgba(56,189,248,0.18)_45%,transparent_70%)] blur-xl"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        className="absolute -inset-5 z-10 cursor-pointer rounded-full"
       />
-      <Canvas
-        className="h-full w-full"
-        style={{ width: "100%", height: "100%" }}
-        frameloop={isVisible ? "always" : "never"}
-        dpr={[1, 2]}
-        camera={{ position: [0, 0, 3.6], fov: 42 }}
-        gl={{ antialias: true, alpha: true }}
+
+      {/* Soft inner radial glow */}
+      <div
+        ref={innerGlowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.34)_0%,rgba(56,189,248,0.16)_48%,transparent_72%)] blur-xl will-change-transform"
+      />
+
+      <svg
+        viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
+        className="pointer-events-none relative h-full w-full overflow-visible"
+        aria-hidden="true"
       >
-        <ambientLight intensity={0.8} />
-        <pointLight position={[2, 2, 3]} intensity={2.5} color="#a855f7" />
-        <pointLight position={[-2, -2, 3]} intensity={2} color="#38bdf8" />
-        <WobbleRing pointer={pointer} />
-      </Canvas>
+        <defs>
+          <linearGradient id={`ring-grad-${gradId}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="50%" stopColor="#6366f1" />
+            <stop offset="100%" stopColor="#c084fc" />
+          </linearGradient>
+          <filter id={`ring-glow-${gradId}`} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+        </defs>
+
+        {/* Soft outer halo stroke */}
+        <path
+          ref={glowStrokeRef}
+          fill="none"
+          stroke={`url(#ring-grad-${gradId})`}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter={`url(#ring-glow-${gradId})`}
+        />
+
+        {/* Crisp main gradient ring stroke */}
+        <path
+          ref={mainPathRef}
+          fill="none"
+          stroke={`url(#ring-grad-${gradId})`}
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </div>
   );
 }

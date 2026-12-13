@@ -151,13 +151,13 @@ export function BentoGridSection() {
             </div>
 
             {/* 3D Cube with grey radial spotlight */}
-            <div className="relative my-2 flex h-56 w-full items-center justify-center">
+            <div className="relative mx-auto my-2 flex aspect-square w-48 max-w-full items-center justify-center overflow-visible sm:w-52">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,transparent_68%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,transparent_68%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
               />
               <LazyInView
-                className="h-full w-full"
+                className="h-full w-full overflow-visible"
                 fallback={
                   <div className="flex h-full w-full items-center justify-center">
                     <div className="h-24 w-24 rotate-12 rounded-2xl border border-white/10 bg-white/5" />
@@ -343,11 +343,11 @@ export function BentoGridSection() {
               </h2>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 items-end gap-4 sm:grid-cols-12">
-              {/* Globe Canvas */}
-              <div className="relative h-56 w-full sm:col-span-7 sm:h-60">
+            <div className="mt-3 grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+              {/* Globe Canvas (at least square, overflow: visible) */}
+              <div className="relative mx-auto aspect-square w-56 max-w-full overflow-visible sm:col-span-7 sm:w-60">
                 <LazyInView
-                  className="h-full w-full"
+                  className="h-full w-full overflow-visible"
                   fallback={
                     <div className="flex h-full w-full items-center justify-center">
                       <div className="h-40 w-40 rounded-full border border-white/10 bg-white/[0.02]" />

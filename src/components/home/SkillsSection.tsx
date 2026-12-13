@@ -1,13 +1,17 @@
-import React, { Suspense, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import type Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { siteContent } from "@/data/content";
-import { LazyInView } from "@/components/common/LazyInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MorphBlobScene = React.lazy(() => import("@/components/three/MorphBlobScene"));
+// Flip between -1 and 1 to invert scroll rotation direction:
+// -1: scroll UP -> clockwise (+deg), scroll DOWN -> counter-clockwise (-deg)
+const SCROLL_ROTATION_DIRECTION = -1;
+const SCROLL_SPEED_DEG_PER_PX = 0.25;
+const IDLE_DRIFT_DEG_PER_FRAME = 0.02;
 
 const dotColorMap: Record<string, string> = {
   programming: "#f59e0b",
@@ -18,20 +22,21 @@ const dotColorMap: Record<string, string> = {
 
 export function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const flowerWrapRef = useRef<HTMLDivElement>(null);
+  const flowerImgRef = useRef<HTMLImageElement>(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    const durationScale = reducedMotion ? 1.8 : 1;
     const ctx = gsap.context(() => {
-      if (reducedMotion) return;
-
       gsap.fromTo(
         ".skills-heading-reveal",
         { yPercent: 110, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 1.1,
-          stagger: 0.12,
+          duration: 1.1 * durationScale,
+          stagger: 0.12 * durationScale,
           ease: "power4.out",
           clearProps: "transform",
           scrollTrigger: {
@@ -50,8 +55,8 @@ export function SkillsSection() {
           opacity: 1,
           y: 0,
           filter: "none",
-          duration: 0.75,
-          stagger: 0.04,
+          duration: 0.75 * durationScale,
+          stagger: 0.04 * durationScale,
           ease: "power3.out",
           clearProps: "transform,filter",
           scrollTrigger: {
@@ -67,26 +72,134 @@ export function SkillsSection() {
     return () => ctx.revert();
   }, [reducedMotion]);
 
+  // Scroll-driven 2D flower rotation with Lenis delta, inertia lerp, and subtle idle drift
+  useEffect(() => {
+    const flowerEl = flowerImgRef.current;
+    const wrapEl = flowerWrapRef.current;
+    if (!flowerEl || !wrapEl) return;
+
+    const speedFactor = reducedMotion
+      ? SCROLL_SPEED_DEG_PER_PX * 0.25
+      : SCROLL_SPEED_DEG_PER_PX;
+    const idleDrift = reducedMotion
+      ? IDLE_DRIFT_DEG_PER_FRAME * 0.25
+      : IDLE_DRIFT_DEG_PER_FRAME;
+    const lerpFactor = reducedMotion ? 0.05 : 0.09;
+
+    let targetAngle = 0;
+    let currentAngle = 0;
+    let prevScroll: number | null = null;
+    let isVisible = true;
+    let rafId: number | null = null;
+    let attachedLenis: Lenis | null = null;
+
+    const applyScrollDelta = (scrollPos: number) => {
+      if (prevScroll === null) {
+        prevScroll = scrollPos;
+        return;
+      }
+      const delta = scrollPos - prevScroll;
+      prevScroll = scrollPos;
+      if (delta !== 0) {
+        targetAngle += delta * speedFactor * SCROLL_ROTATION_DIRECTION;
+      }
+    };
+
+    const onLenisScroll = (instance: Lenis) => {
+      applyScrollDelta(instance.scroll);
+    };
+
+    const onNativeScroll = () => {
+      if (attachedLenis) return;
+      applyScrollDelta(window.scrollY);
+    };
+
+    const attachLenis = (instance: Lenis | undefined) => {
+      if (!instance || attachedLenis === instance) return;
+      if (attachedLenis) {
+        attachedLenis.off("scroll", onLenisScroll);
+      }
+      attachedLenis = instance;
+      prevScroll = instance.scroll;
+      instance.on("scroll", onLenisScroll);
+    };
+
+    const onLenisReady = (e: Event) => {
+      const custom = e as CustomEvent<Lenis>;
+      attachLenis(custom.detail);
+    };
+
+    const winWithLenis = window as Window & { __lenis?: Lenis };
+    attachLenis(winWithLenis.__lenis);
+    window.addEventListener("lenis-ready", onLenisReady);
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+
+    const tick = () => {
+      if (!isVisible) {
+        rafId = null;
+        return;
+      }
+      targetAngle += idleDrift;
+      currentAngle += (targetAngle - currentAngle) * lerpFactor;
+      flowerEl.style.transform = `rotate(${currentAngle.toFixed(3)}deg)`;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (rafId === null && isVisible) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        isVisible = visible;
+        if (visible) {
+          startLoop();
+        } else if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    io.observe(wrapEl);
+    startLoop();
+
+    return () => {
+      io.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("lenis-ready", onLenisReady);
+      window.removeEventListener("scroll", onNativeScroll);
+      if (attachedLenis) {
+        attachedLenis.off("scroll", onLenisScroll);
+      }
+    };
+  }, [reducedMotion]);
+
   return (
     <section ref={sectionRef} className="relative py-20 text-center sm:py-28">
-      {/* Three.js Dark Chrome Morphing Blob */}
-      <div className="relative mx-auto h-64 w-64 sm:h-80 sm:w-80">
+      {/* 2D Scroll-Rotating Flower above MY SKILLSET */}
+      <div
+        ref={flowerWrapRef}
+        className="relative mx-auto flex h-64 w-64 items-center justify-center sm:h-80 sm:w-80"
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.18)_0%,rgba(236,72,153,0.08)_45%,transparent_72%)] blur-xl"
+          className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.24)_0%,rgba(236,72,153,0.12)_48%,transparent_72%)] blur-2xl"
         />
-        <LazyInView
-          className="h-full w-full"
-          fallback={
-            <div className="flex h-full w-full items-center justify-center">
-              <div className="h-44 w-44 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-950 opacity-70" />
-            </div>
-          }
-        >
-          <Suspense fallback={null}>
-            <MorphBlobScene />
-          </Suspense>
-        </LazyInView>
+        <img
+          ref={flowerImgRef}
+          src="/assets/flower.png"
+          alt=""
+          aria-hidden="true"
+          width={549}
+          height={549}
+          loading="lazy"
+          draggable={false}
+          className="relative z-10 h-[88%] w-[88%] select-none object-contain drop-shadow-[0_0_24px_rgba(168,85,247,0.28)] will-change-transform"
+        />
       </div>
 
       {/* Overlapping Header */}

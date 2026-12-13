@@ -23,6 +23,7 @@ export function useLenis() {
 
     lenisRef.current = lenis;
     (window as Window & { __lenis?: Lenis }).__lenis = lenis;
+    window.dispatchEvent(new CustomEvent("lenis-ready", { detail: lenis }));
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => {

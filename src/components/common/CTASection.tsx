@@ -13,18 +13,19 @@ const RingOrbScene = React.lazy(() => import("@/components/three/RingOrbScene"))
 export function CTASection() {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const suppressNextTouchClickRef = useRef(false);
 
   useEffect(() => {
+    const durationScale = reducedMotion ? 1.8 : 1;
     const ctx = gsap.context(() => {
-      if (reducedMotion) return;
       gsap.fromTo(
         ".cta-heading-reveal",
         { yPercent: 108, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 1.1,
-          stagger: 0.12,
+          duration: 1.1 * durationScale,
+          stagger: 0.12 * durationScale,
           ease: "power4.out",
           clearProps: "transform",
           scrollTrigger: {
@@ -43,8 +44,8 @@ export function CTASection() {
           opacity: 1,
           y: 0,
           filter: "none",
-          duration: 0.85,
-          stagger: 0.08,
+          duration: 0.85 * durationScale,
+          stagger: 0.08 * durationScale,
           ease: "power3.out",
           clearProps: "transform,filter",
           scrollTrigger: {
@@ -91,11 +92,17 @@ export function CTASection() {
           </div>
         </Link>
 
-        {/* Three.js Glowing Wobbling Blue-Purple Ring Orb */}
+        {/* Organic Morphing Blob Ring (snaps to perfect circle on hover / 1.5s touch tap) */}
         <Link
           to="/book-call"
           aria-label="Book a call or contact Viraj"
-          className="cta-reveal relative h-36 w-36 shrink-0 self-end transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 sm:h-44 sm:w-44 md:self-auto"
+          onClick={(e) => {
+            if (suppressNextTouchClickRef.current) {
+              e.preventDefault();
+              suppressNextTouchClickRef.current = false;
+            }
+          }}
+          className="cta-reveal relative h-36 w-36 shrink-0 self-end rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:h-44 sm:w-44 md:self-auto"
         >
           <LazyInView
             className="h-full w-full"
@@ -106,7 +113,14 @@ export function CTASection() {
             }
           >
             <Suspense fallback={null}>
-              <RingOrbScene />
+              <RingOrbScene
+                onTouchPreview={() => {
+                  suppressNextTouchClickRef.current = true;
+                  window.setTimeout(() => {
+                    suppressNextTouchClickRef.current = false;
+                  }, 1500);
+                }}
+              />
             </Suspense>
           </LazyInView>
         </Link>

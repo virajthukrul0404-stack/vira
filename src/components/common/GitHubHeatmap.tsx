@@ -94,17 +94,16 @@ export function GitHubHeatmap() {
   }, []);
 
   useEffect(() => {
+    const durationScale = reducedMotion ? 1.8 : 1;
     const ctx = gsap.context(() => {
-      if (reducedMotion) return;
-
       gsap.fromTo(
         ".heatmap-heading-reveal",
         { yPercent: 110, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 1.1,
-          stagger: 0.12,
+          duration: 1.1 * durationScale,
+          stagger: 0.12 * durationScale,
           ease: "power4.out",
           clearProps: "transform",
           scrollTrigger: {
@@ -123,7 +122,7 @@ export function GitHubHeatmap() {
           opacity: 1,
           y: 0,
           filter: "none",
-          duration: 0.85,
+          duration: 0.85 * durationScale,
           ease: "power3.out",
           clearProps: "transform,filter",
           scrollTrigger: {
