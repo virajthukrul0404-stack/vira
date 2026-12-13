@@ -125,7 +125,7 @@ export const siteContent = {
     showPhone: true,
     existingPortfolioUrl: "https://viraj-dev-portfolio.vercel.app",
     resumeUrl:
-      "https://drive.google.com/file/d/1nk9cCuOieSx3KdR0TnkuEEwi67n9-qOl/view?usp=sharing",
+      "https://drive.google.com/file/d/1nBBthBMmvutiihG2vKJ09XsT7iOyY9fi/view?usp=drive_link",
     githubUsername: "virajthukrul0404-stack",
     githubAvatarUrl: "https://avatars.githubusercontent.com/u/255799034?v=4",
     avatarImage: null as string | null, // Supply personal portrait in /public/images/avatar.jpg
