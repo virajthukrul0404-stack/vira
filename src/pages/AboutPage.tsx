@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Briefcase, MapPin } from "lucide-react";
+import { ArrowUpRight, Award, Briefcase, FileText, MapPin } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { GitHubHeatmap } from "@/components/common/GitHubHeatmap";
@@ -73,6 +73,26 @@ export function AboutPage() {
         }
       );
 
+      gsap.fromTo(
+        ".cert-card",
+        { opacity: 0, y: 30, filter: "blur(6px)" },
+        {
+          opacity: 1,
+          y: 0,
+          filter: "none",
+          duration: reducedMotion ? 1.5 : 0.75,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,filter",
+          scrollTrigger: {
+            trigger: ".certifications-grid",
+            start: "top 85%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
       const syncJourneyProgress = (progress: number) => {
         const clamped = Math.max(0, Math.min(1, progress));
         if (lineRef.current) {
@@ -125,6 +145,19 @@ export function AboutPage() {
             <p className="about-hero-reveal font-serif text-3xl italic leading-[1.2] text-[var(--text-primary)] sm:text-5xl">
               {siteContent.aboutPage.heroItalic}
             </p>
+          </div>
+
+          <div className="mt-8 overflow-hidden p-1.5">
+            <a
+              href={siteContent.profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about-hero-reveal group inline-flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-zinc-900 px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-[0_4px_0_#3f3f46] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 active:translate-y-[2px] active:shadow-[0_1px_0_#3f3f46] dark:bg-white dark:text-black dark:shadow-[0_4px_0_#a1a1aa] dark:hover:bg-zinc-100 dark:active:shadow-[0_1px_0_#a1a1aa]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>Resume</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
           </div>
         </section>
 
@@ -223,6 +256,89 @@ export function AboutPage() {
                       </span>
                     ))}
                   </div>
+                  {"certificateUrl" in entry && entry.certificateUrl && (
+                    <div className="mt-4">
+                      <a
+                        href={entry.certificateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-700 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-amber-400/60 dark:text-amber-300"
+                      >
+                        <Award className="h-3.5 w-3.5" />
+                        <span>View Certificate</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Certifications (Separate Compact Segments) */}
+        <section className="relative py-12 sm:py-16">
+          <div className="text-center">
+            <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+              <p className="font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+                {siteContent.aboutPage.certificationsSection.eyebrow}
+              </p>
+            </div>
+            <div className="mt-2 overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+              <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                {siteContent.aboutPage.certificationsSection.headingRegular}{" "}
+                <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 bg-clip-text pr-1 font-serif font-normal italic text-transparent">
+                  {siteContent.aboutPage.certificationsSection.headingItalic}
+                </span>
+              </h2>
+            </div>
+          </div>
+
+          <div className="certifications-grid mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2">
+            {siteContent.aboutPage.certifications.map((cert) => (
+              <div
+                key={cert.id}
+                className="cert-card flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[border-color,box-shadow] duration-300 hover:border-[var(--border-hover)] hover:shadow-[0_0_24px_rgba(255,255,255,0.04)]"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+                      {cert.badge}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+                      {cert.period}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-lg font-bold leading-snug text-[var(--text-primary)]">
+                    {cert.title}
+                  </h3>
+                  <p className="mt-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {cert.issuer}
+                  </p>
+                  <p className="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-[13px]">
+                    {cert.details}
+                  </p>
+                  {"undersigned" in cert && cert.undersigned && (
+                    <p className="mt-2.5 font-mono text-[10px] text-zinc-500">
+                      {cert.undersigned.startsWith("Certificate ID:")
+                        ? cert.undersigned
+                        : `Signed by: ${cert.undersigned}`}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 pt-3 border-t border-[var(--border-subtle)]">
+                  <a
+                    href={cert.certificateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-700 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-amber-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:text-amber-300"
+                  >
+                    <Award className="h-3.5 w-3.5" />
+                    <span>View Certificate</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               </div>
             ))}

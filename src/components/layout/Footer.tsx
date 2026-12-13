@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin, Mail, Phone } from "lucide-react";
 import { siteContent } from "@/data/content";
 
 export function Footer() {
@@ -7,7 +7,7 @@ export function Footer() {
     github: Github,
     linkedin: Linkedin,
     mail: Mail,
-    phone: Mail,
+    phone: Phone,
     globe: Mail,
   } as const;
 

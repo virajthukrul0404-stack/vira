@@ -30,6 +30,7 @@ export interface ProjectItem {
   tech: string[];
   repoUrl: string;
   liveUrl: string | null;
+  certificateUrl?: string;
   accentColor: string;
   backdropGradient: string;
   mockups: {
@@ -54,6 +55,7 @@ export interface TimelineEntry {
   role: string;
   paragraphs: string[];
   tech: string[];
+  certificateUrl?: string;
 }
 
 export interface EducationEntry {
@@ -61,6 +63,17 @@ export interface EducationEntry {
   institution: string;
   period: string;
   location: string;
+}
+
+export interface CertificationEntry {
+  id: string;
+  title: string;
+  badge: string;
+  issuer: string;
+  period: string;
+  details: string;
+  undersigned?: string;
+  certificateUrl: string;
 }
 
 export interface TestimonialItem {
@@ -77,8 +90,13 @@ export interface BlogPostPreview {
   title: string;
   date: string;
   readTime: string;
+  category: string;
   excerpt: string;
+  paragraphs: string[];
+  highlights?: string[];
   tags: string[];
+  linkedinUrl?: string;
+  certificateUrl?: string;
   isPlaceholder: boolean;
 }
 
@@ -104,8 +122,10 @@ export const siteContent = {
     timeZone: "Asia/Kolkata",
     email: "virajthukrul0404@gmail.com",
     phone: "+91 8767797581",
-    showPhone: false, // Stored behind showPhone = false (off by default per user instructions)
+    showPhone: true,
     existingPortfolioUrl: "https://viraj-dev-portfolio.vercel.app",
+    resumeUrl:
+      "https://drive.google.com/file/d/1nk9cCuOieSx3KdR0TnkuEEwi67n9-qOl/view?usp=sharing",
     githubUsername: "virajthukrul0404-stack",
     githubAvatarUrl: "https://avatars.githubusercontent.com/u/255799034?v=4",
     avatarImage: null as string | null, // Supply personal portrait in /public/images/avatar.jpg
@@ -245,7 +265,7 @@ export const siteContent = {
       eyebrow: "Available for work",
       headingRegular: "LET'S BUILD",
       headingItalic: "something useful.",
-      copyPrompt: "TAP TO COPY EMAIL",
+      copyPrompt: "TAP TO MAIL DIRECTLY",
       copiedToast: "Email copied to clipboard",
       buttonLabel: "CONNECT NOW",
       buttonPath: "/contact",
@@ -331,6 +351,8 @@ export const siteContent = {
       ],
       repoUrl: "https://github.com/virajthukrul0404-stack/Clario",
       liveUrl: "https://clario-blond.vercel.app",
+      certificateUrl:
+        "https://drive.google.com/file/d/1rilHJPF1shCBMu0YdbdgB1MY4x7QTEP6/view?usp=sharing",
       accentColor: "#DC2626",
       backdropGradient: "linear-gradient(135deg, #991b1b 0%, #dc2626 100%)",
       mockups: {
@@ -400,6 +422,38 @@ export const siteContent = {
       liveUrl: "https://college-complaint-system-uf8j.onrender.com/",
       accentColor: "#B91C1C",
       backdropGradient: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)",
+      mockups: {
+        desktop: null,
+        mobilePrimary: null,
+        mobileSecondary: null,
+        isPlaceholder: true,
+      },
+    },
+    {
+      id: "datastraw-covrd",
+      slug: "datastraw-covrd",
+      title: "Datastraw · COVRD",
+      subtitle: "Smart Roster Management System",
+      role: "Full-Stack & Systems Developer",
+      summary:
+        "A deterministic, explainable monochrome roster scheduling and conflict-detection web application for multi-brand customer-experience operations teams—decoupling process operating calendars from employee schedules and recommending coverage-safe backups.",
+      bullets: [
+        "Pure TypeScript scheduling engine (Vitest unit-tested) with deterministic off-day placement and plain-English decision logs",
+        "Incremental constraint validation separating hard ERRORs (zero coverage, >6 consecutive days, over-assigned) from soft WARNINGs",
+        "Zustand state store with localStorage persistence, 30-step Undo/Redo history, Command Palette, and ranked backup recommender",
+      ],
+      tech: [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Zustand",
+        "Vitest",
+        "Vercel",
+      ],
+      repoUrl: "https://github.com/virajthukrul0404-stack/Datastraw-Project",
+      liveUrl: "https://datastraw-ten.vercel.app",
+      accentColor: "#0EA5E9",
+      backdropGradient: "linear-gradient(135deg, #18181b 0%, #3f3f46 100%)",
       mockups: {
         desktop: null,
         mobilePrimary: null,
@@ -558,6 +612,8 @@ export const siteContent = {
           "Integrated WebRTC, Socket.io, and TURN Server for secure, low-latency real-time audio/video communication alongside live video calling and AI-powered session summaries.",
         ],
         tech: ["Next.js", "Prisma ORM", "WebRTC", "Socket.io", "TURN Server", "PostgreSQL"],
+        certificateUrl:
+          "https://drive.google.com/file/d/1rilHJPF1shCBMu0YdbdgB1MY4x7QTEP6/view?usp=sharing",
       },
       {
         id: "btech-sigce",
@@ -599,6 +655,60 @@ export const siteContent = {
         location: "Vidyavihar, Mumbai",
       },
     ] satisfies EducationEntry[],
+    certificationsSection: {
+      eyebrow: "CERTIFICATIONS",
+      headingRegular: "Verified",
+      headingItalic: "Credentials",
+    },
+    certifications: [
+      {
+        id: "nptel-programming-in-java",
+        title: "Programming in Java",
+        badge: "Elite",
+        issuer: "Indian Institute of Technology Kharagpur · NPTEL (SWAYAM)",
+        period: "Jul – Oct 2026 · 12-Week Course",
+        details:
+          "Completed the 12-week NPTEL Programming in Java course offered by IIT Kharagpur via SWAYAM, earning Elite certification.",
+        undersigned: "Prof. Haimanti Banerji · Coordinator, NPTEL, IIT Kharagpur",
+        certificateUrl:
+          "https://drive.google.com/file/d/1LhppU9TqFKpwsCL4hmsbh9z2vzMzfrh3/view?usp=sharing",
+      },
+      {
+        id: "promptwars-virtual-2026",
+        title: "PromptWars Virtual · Build with AI",
+        badge: "Top 400 Leaderboard",
+        issuer: "Google for Developers · Hack2Skill (H2S)",
+        period: "11/08/2026 · Challenge 2",
+        details:
+          "Earned a definitive position within the Top 400 Leaderboard for Challenge 2 during PromptWars Virtual for creating functional, value-driven Generative AI applications.",
+        undersigned: "Certificate ID: 2026H2S05PWVCHL2-AT00238",
+        certificateUrl:
+          "https://drive.google.com/file/d/1XwgcNx3zOyUkMcrh30eXQ0qGdERkaVsQ/view?usp=drive_link",
+      },
+      {
+        id: "fixforward-2026-clario-cert",
+        title: "FixForward 2026 — Top 5 Team (Clario)",
+        badge: "Top 5 of 1,495+",
+        issuer: "HYRUP · Ratan Tata Innovation Hub",
+        period: "2026",
+        details:
+          "Recognized among the Top 5 out of 1,495+ teams nationwide with Clario and awarded incubation support from the Ratan Tata Innovation Hub.",
+        certificateUrl:
+          "https://drive.google.com/file/d/1rilHJPF1shCBMu0YdbdgB1MY4x7QTEP6/view?usp=sharing",
+      },
+      {
+        id: "build-with-ai-mumbai-2026",
+        title: "Build with AI Bootcamp, Mumbai",
+        badge: "Google for Developers",
+        issuer: "Google for Developers · Hack2Skill (H2S)",
+        period: "04/06/2026",
+        details:
+          "Hands-on bootcamp demonstrating technical skills to build AI agents, architect workflows, and integrate generative AI into production-ready systems.",
+        undersigned: "Certificate ID: 2026H2S04BWAIBMB-P00232",
+        certificateUrl:
+          "https://drive.google.com/file/d/19FH03iVEseP_wqzGXxhaq6BNb_1rGQCX/view?usp=drive_link",
+      },
+    ] satisfies CertificationEntry[],
     githubSection: {
       eyebrow: "MY CODE JOURNEY",
       headingRegular: "GitHub Activity",
@@ -615,7 +725,80 @@ export const siteContent = {
   blogsPage: {
     heroTitle: "BLOGS",
     heroCaps: "THOUGHTS & ENGINEERING NOTES",
-    heroItalic: "coming soon.",
+    heroItalic: "field notes & experiences.",
+    posts: [
+      {
+        slug: "fixforward-2026-building-clario",
+        title: "Top 5 at FixForward 2026 — Building Clario",
+        date: "2026",
+        readTime: "3 min read",
+        category: "Ideathon & Architecture",
+        excerpt:
+          "How Clario ranked among the Top 5 out of 1,495 teams across India at FixForward 2026 by HYRUP and earned incubation support from the Ratan Tata Innovation Hub.",
+        paragraphs: [
+          "FixForward 2026 by HYRUP brought together 1,495 teams from across India — a national-level ideathon backed by institutions like IIM Jammu & Kashmir, NSUT, Amity Innovation Incubator, and VIT Chennai. Out of that competitive pool, Clario emerged among the Top 5 teams and earned incubation support from the Ratan Tata Innovation Hub.",
+          "I primarily worked on the backend and real-time infrastructure — designing scalable backend services, integrating WebRTC signaling for peer-to-peer video calls, configuring TURN servers for reliable connectivity across networks, and structuring and optimizing the Prisma schema for efficient data handling.",
+          "Building a real-time system under tight timelines meant solving challenges around latency, connection stability, and seamless user experience — especially during live video interactions. From idea to execution, Clario evolved into an end-to-end platform combining live video calling with AI-powered session summaries, built alongside Sara Wagh, Arnav Yadav, Aayush Patil, and Aditya Aher.",
+        ],
+        highlights: [
+          "Top 5 out of 1,495 teams nationwide at FixForward 2026 (HYRUP)",
+          "Incubation support from the Ratan Tata Innovation Hub",
+          "WebRTC peer-to-peer video calling, TURN servers & Prisma ORM backend",
+        ],
+        tags: ["FixForward 2026", "WebRTC", "Prisma ORM", "System Design", "EdTech"],
+        linkedinUrl:
+          "https://www.linkedin.com/feed/update/urn:li:activity:7455903671990714368/",
+        certificateUrl:
+          "https://drive.google.com/file/d/1rilHJPF1shCBMu0YdbdgB1MY4x7QTEP6/view?usp=sharing",
+        isPlaceholder: false,
+      },
+      {
+        slug: "google-build-with-ai-bootcamp-mumbai",
+        title: "Google's Build with AI Bootcamp in Mumbai",
+        date: "2026",
+        readTime: "2 min read",
+        category: "Community & AI Agents",
+        excerpt:
+          "Key takeaways on AI agents, practical builder workflows, and connecting with the Google for Developers community in Mumbai.",
+        paragraphs: [
+          "Attended Google's Build with AI Bootcamp in Mumbai — a session centered on AI agents that stood out for being genuinely practical, relevant, and forward-looking.",
+          "A major highlight was meeting speaker Akshay Tatikondalwar, whose clarity and approachable style made complex AI agent concepts easy to unpack and apply.",
+          "Beyond the technical sessions, connecting with fellow builders and developers in the Mumbai tech community made showing up well worth it.",
+        ],
+        highlights: [
+          "Focused deep-dive on building practical AI agents",
+          "Interactive session with speaker Akshay Tatikondalwar",
+          "Google for Developers / GDG Mumbai community networking",
+        ],
+        tags: ["Build with AI", "Google for Developers", "AI Agents", "Mumbai"],
+        linkedinUrl:
+          "https://www.linkedin.com/feed/update/urn:li:activity:7453342803255816192/",
+        certificateUrl:
+          "https://drive.google.com/file/d/19FH03iVEseP_wqzGXxhaq6BNb_1rGQCX/view?usp=drive_link",
+        isPlaceholder: false,
+      },
+      {
+        slug: "openai-codex-meetup-mumbai",
+        title: "OpenAI Codex Meetup in Mumbai — From Building to Shipping",
+        date: "2026",
+        readTime: "2 min read",
+        category: "Meetup & Developer Workflows",
+        excerpt:
+          "Reflections from the OpenAI Codex meetup in Mumbai on turning ideas into real, shipped products faster than ever before.",
+        paragraphs: [
+          "Attended the OpenAI Codex meetup in Mumbai alongside builders, developers, and creators actively shaping the future with AI — including Mustafa Yusuf. One takeaway stood out clearly: the focus is shifting from just building to actually shipping real, usable products.",
+          "Got an up-close look at how tools like Codex transform engineering workflows, helping developers move from idea to implementation to deployment much faster than before while making development more accessible and creative.",
+          "Had insightful conversations with Sankalp Pandey, Om Bhojane, Aarya Pandey, and Nishant Desai — walking away with fresh perspectives on my own projects and stronger momentum to build and ship.",
+        ],
+        highlights: [
+          "Shifting mindset from building prototypes to shipping real products",
+          "Faster idea → implementation → deployment workflows with Codex",
+          "Discussions with Mumbai AI builders and creators",
+        ],
+        tags: ["OpenAI", "Codex", "AI", "Build in Public", "Mumbai"],
+        isPlaceholder: false,
+      },
+    ] satisfies BlogPostPreview[],
   },
 
   usesPage: {
@@ -686,6 +869,11 @@ export const siteContent = {
             path: "https://github.com/virajthukrul0404-stack/college-complaint-system",
             external: true,
           },
+          {
+            label: "Datastraw · COVRD",
+            path: "https://datastraw-ten.vercel.app",
+            external: true,
+          },
         ],
       },
       {
@@ -704,6 +892,11 @@ export const siteContent = {
           {
             label: "Email",
             path: "mailto:virajthukrul0404@gmail.com",
+            external: true,
+          },
+          {
+            label: "+91 8767797581",
+            path: "tel:+918767797581",
             external: true,
           },
         ],

@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
+  Award,
   ExternalLink,
   Github,
   Monitor,
@@ -283,7 +284,7 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                   ))}
                 </div>
 
-                <div className="mt-6 flex items-center gap-3">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
                   {activeProject.liveUrl && (
                     <a
                       href={activeProject.liveUrl}
@@ -304,6 +305,18 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                     <Github className="h-3.5 w-3.5" />
                     <span>Source</span>
                   </a>
+                  {"certificateUrl" in activeProject && activeProject.certificateUrl && (
+                    <a
+                      href={activeProject.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-700 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-amber-400/60 dark:text-amber-300"
+                    >
+                      <Award className="h-3.5 w-3.5" />
+                      <span>Certificate</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -387,6 +400,18 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                     <Github className="h-3.5 w-3.5" />
                     <span>Source</span>
                   </a>
+                  {"certificateUrl" in project && project.certificateUrl && (
+                    <a
+                      href={project.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-700 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-amber-400/60 dark:text-amber-300"
+                    >
+                      <Award className="h-3.5 w-3.5" />
+                      <span>Certificate</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
               </div>
 

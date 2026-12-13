@@ -38,7 +38,7 @@ export default async function handler(
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
   const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN;
 
-  res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
+  res.setHeader("Cache-Control", "public, s-maxage=5, stale-while-revalidate=15");
 
   if (!clientId || !clientSecret || !refreshToken) {
     return res.status(200).json({ configured: false, isPlaying: false });

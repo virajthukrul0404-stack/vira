@@ -31,42 +31,59 @@ export function CurtainsSection() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/spotify")
-      .then((res) => {
-        const ct = res.headers.get("content-type") ?? "";
-        if (!res.ok || !ct.includes("application/json")) {
-          throw new Error("Spotify endpoint unavailable");
-        }
-        return res.json();
-      })
-      .then(
-        (data: {
-          configured?: boolean;
-          isPlaying?: boolean;
-          title?: string;
-          artist?: string;
-          album?: string;
-          albumImageUrl?: string | null;
-          songUrl?: string;
-        }) => {
-          if (!active || !data.configured || !data.title) return;
-          setTrack({
-            isPlaying: Boolean(data.isPlaying),
-            title: data.title,
-            artist: data.artist ?? siteContent.curtains.musicCard.artist,
-            album: data.album ?? siteContent.curtains.musicCard.album,
-            albumImageUrl:
-              data.albumImageUrl ?? siteContent.curtains.musicCard.coverImage,
-            songUrl: data.songUrl ?? siteContent.curtains.musicCard.spotifyUrl,
-          });
-        }
-      )
-      .catch(() => {
-        // Keep Humraah fallback when running locally or before Spotify env vars are added
-      });
+
+    const fetchLatestTrack = () => {
+      if (document.hidden) return;
+      fetch("/api/spotify", { cache: "no-store" })
+        .then((res) => {
+          const ct = res.headers.get("content-type") ?? "";
+          if (!res.ok || !ct.includes("application/json")) {
+            throw new Error("Spotify endpoint unavailable");
+          }
+          return res.json();
+        })
+        .then(
+          (data: {
+            configured?: boolean;
+            isPlaying?: boolean;
+            title?: string;
+            artist?: string;
+            album?: string;
+            albumImageUrl?: string | null;
+            songUrl?: string;
+          }) => {
+            if (!active || !data.configured || !data.title) return;
+            setTrack({
+              isPlaying: Boolean(data.isPlaying),
+              title: data.title,
+              artist: data.artist ?? siteContent.curtains.musicCard.artist,
+              album: data.album ?? siteContent.curtains.musicCard.album,
+              albumImageUrl:
+                data.albumImageUrl ?? siteContent.curtains.musicCard.coverImage,
+              songUrl: data.songUrl ?? siteContent.curtains.musicCard.spotifyUrl,
+            });
+          }
+        )
+        .catch(() => {
+          // Keep Humraah fallback when running locally or before Spotify env vars are added
+        });
+    };
+
+    fetchLatestTrack();
+    const intervalId = window.setInterval(fetchLatestTrack, 20000);
+    const handleVisibilityOrFocus = () => {
+      if (!document.hidden) {
+        fetchLatestTrack();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    window.addEventListener("focus", handleVisibilityOrFocus);
 
     return () => {
       active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
     };
   }, []);
 

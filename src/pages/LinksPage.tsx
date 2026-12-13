@@ -20,13 +20,22 @@ const linkRows = [
     label: "EMAIL",
     href: siteContent.socials[2].href,
   },
+  ...(siteContent.profile.showPhone
+    ? [
+        {
+          num: "04",
+          label: `PHONE (${siteContent.profile.phone})`,
+          href: `tel:${siteContent.profile.phone.replace(/\s+/g, "")}`,
+        },
+      ]
+    : []),
   {
-    num: "04",
+    num: siteContent.profile.showPhone ? "05" : "04",
     label: "CLARIO LIVE",
     href: siteContent.projects[0].liveUrl ?? siteContent.projects[0].repoUrl,
   },
   {
-    num: "05",
+    num: siteContent.profile.showPhone ? "06" : "05",
     label: "LEGALEASE AI",
     href: siteContent.projects[1].liveUrl ?? siteContent.projects[1].repoUrl,
   },

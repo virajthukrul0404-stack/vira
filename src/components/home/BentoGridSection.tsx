@@ -12,10 +12,13 @@ import {
   Mail,
   MapPin,
   Navigation,
+  Phone,
+  Send,
   Sparkles,
   Video,
 } from "lucide-react";
 import { siteContent } from "@/data/content";
+import { DirectMailBox } from "@/components/common/DirectMailBox";
 import { LazyInView } from "@/components/common/LazyInView";
 import { Clock24Hour } from "./Clock24Hour";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -48,6 +51,8 @@ export function BentoGridSection() {
     formatLiveTime(siteContent.profile.timeZone)
   );
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
+  const [showMailboxBack, setShowMailboxBack] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -116,11 +121,21 @@ export function BentoGridSection() {
     }
   };
 
+  const handleCopyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(siteContent.profile.phone);
+      setCopiedPhone(true);
+      setTimeout(() => setCopiedPhone(false), 2000);
+    } catch {
+      // Fallback ignored
+    }
+  };
+
   const socialIconMap = {
     github: Github,
     linkedin: Linkedin,
     mail: Mail,
-    phone: Mail,
+    phone: Phone,
     globe: Mail,
   } as const;
 
@@ -263,63 +278,137 @@ export function BentoGridSection() {
             <div className="hidden lg:block" />
           </div>
 
-          {/* Card 3: Availability + Copy Email + 3D Button */}
+          {/* Card 3: Availability + Mail / Phone + Mailbox Back Form */}
           <div className="bento-card relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] dark:from-[#0e0e11] dark:to-[#070709] lg:col-span-3">
-            {/* Top Status Row */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-primary)]" />
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-black/[0.03] px-3 py-1 text-[11px] font-medium text-zinc-700 dark:bg-white/[0.04] dark:text-zinc-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.85)] animate-pulse-dot" />
-                <span>{siteContent.bento.connectCard.eyebrow}</span>
-              </div>
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              {showMailboxBack ? (
+                <motion.div
+                  key="card-3-back"
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, rotateY: -18, scale: 0.97 }}
+                  animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, rotateY: 18, scale: 0.97 }}
+                  transition={{ duration: reducedMotion ? 0.35 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex flex-1 flex-col"
+                >
+                  <DirectMailBox
+                    variant="card-back"
+                    onBack={() => setShowMailboxBack(false)}
+                    autoFocus
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="card-3-front"
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, rotateY: 18, scale: 0.97 }}
+                  animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, rotateY: -18, scale: 0.97 }}
+                  transition={{ duration: reducedMotion ? 0.35 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex flex-1 flex-col justify-between"
+                >
+                  {/* Top Status Row */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-primary)]" />
+                    </div>
+                    <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-black/[0.03] px-3 py-1 text-[11px] font-medium text-zinc-700 dark:bg-white/[0.04] dark:text-zinc-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.85)] animate-pulse-dot" />
+                      <span>{siteContent.bento.connectCard.eyebrow}</span>
+                    </div>
+                  </div>
 
-            {/* Headline */}
-            <div className="my-4">
-              <h2 className="text-xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                {siteContent.bento.connectCard.headingRegular}
-              </h2>
-              <p className="pr-1 font-serif text-2xl italic leading-[1.2] text-zinc-500 sm:text-3xl">
-                {siteContent.bento.connectCard.headingItalic}
-              </p>
-            </div>
+                  {/* Headline */}
+                  <div className="my-3">
+                    <h2 className="text-xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                      {siteContent.bento.connectCard.headingRegular}
+                    </h2>
+                    <p className="pr-1 font-serif text-2xl italic leading-[1.2] text-zinc-500 sm:text-3xl">
+                      {siteContent.bento.connectCard.headingItalic}
+                    </p>
+                  </div>
 
-            {/* Email Copy Block */}
-            <div className="border-t border-[var(--border-subtle)] pt-4">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                aria-label={`Copy email address ${siteContent.profile.email}`}
-                className="group/copy flex w-full flex-col items-start rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-              >
-                <span className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)] transition-colors group-hover/copy:text-emerald-400">
-                  {copiedEmail ? (
-                    <Check className="h-4 w-4 text-emerald-400" />
-                  ) : (
-                    <Copy className="h-4 w-4 text-zinc-500 transition-colors group-hover/copy:text-emerald-400" />
-                  )}
-                  <span className="truncate">{siteContent.profile.email}</span>
-                </span>
-                <span className="mt-1.5 pl-6 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
-                  {copiedEmail
-                    ? siteContent.bento.connectCard.copiedToast
-                    : siteContent.bento.connectCard.copyPrompt}
-                </span>
-              </button>
-            </div>
+                  {/* Email (Opens Mail App) + Phone Block */}
+                  <div className="border-t border-[var(--border-subtle)] pt-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <a
+                        href={`mailto:${siteContent.profile.email}`}
+                        aria-label={`Send email to ${siteContent.profile.email}`}
+                        className="group/mail flex min-w-0 flex-1 flex-col items-start rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      >
+                        <span className="flex w-full items-center gap-2 text-sm font-medium text-[var(--text-primary)] transition-colors group-hover/mail:text-emerald-400">
+                          <Mail className="h-4 w-4 shrink-0 text-zinc-500 transition-colors group-hover/mail:text-emerald-400" />
+                          <span className="truncate">{siteContent.profile.email}</span>
+                        </span>
+                        <span className="mt-1 pl-6 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                          {copiedEmail
+                            ? siteContent.bento.connectCard.copiedToast
+                            : siteContent.bento.connectCard.copyPrompt}
+                        </span>
+                      </a>
 
-            {/* 3D Press-Down CTA Button */}
-            <div className="pt-4">
-              <Link
-                to={siteContent.bento.connectCard.buttonPath}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_4px_0_#3f3f46] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02] hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 active:translate-y-[3px] active:scale-[0.99] active:shadow-[0_1px_0_#3f3f46] dark:bg-white dark:text-black dark:shadow-[0_4px_0_#a1a1aa] dark:hover:bg-zinc-100 dark:focus-visible:ring-white/60 dark:active:shadow-[0_1px_0_#a1a1aa]"
-              >
-                <span>{siteContent.bento.connectCard.buttonLabel}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        aria-label={`Copy email address ${siteContent.profile.email}`}
+                        title="Copy email"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-zinc-500 transition-colors hover:border-[var(--border-hover)] hover:text-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      >
+                        {copiedEmail ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    {siteContent.profile.showPhone && (
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <a
+                          href={`tel:${siteContent.profile.phone.replace(/\s+/g, "")}`}
+                          aria-label={`Call ${siteContent.profile.phone}`}
+                          className="group/phone flex min-w-0 items-center gap-2 rounded-lg text-xs font-medium text-zinc-600 transition-colors hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:text-zinc-300 dark:hover:text-white"
+                        >
+                          <Phone className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-colors group-hover/phone:text-emerald-400" />
+                          <span className="truncate font-mono">{siteContent.profile.phone}</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={handleCopyPhone}
+                          aria-label={`Copy phone number ${siteContent.profile.phone}`}
+                          title="Copy phone number"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] text-zinc-500 transition-colors hover:border-[var(--border-hover)] hover:text-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        >
+                          {copiedPhone ? (
+                            <Check className="h-3 w-3 text-emerald-400" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Actions: Quick Mailbox Flip + Connect Now */}
+                  <div className="space-y-2 pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowMailboxBack(true)}
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600 transition-all duration-200 hover:border-emerald-500/60 hover:bg-emerald-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:text-emerald-300"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Open Mailbox</span>
+                    </button>
+
+                    <Link
+                      to={siteContent.bento.connectCard.buttonPath}
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_4px_0_#3f3f46] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02] hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 active:translate-y-[3px] active:scale-[0.99] active:shadow-[0_1px_0_#3f3f46] dark:bg-white dark:text-black dark:shadow-[0_4px_0_#a1a1aa] dark:hover:bg-zinc-100 dark:focus-visible:ring-white/60 dark:active:shadow-[0_1px_0_#a1a1aa]"
+                    >
+                      <span>{siteContent.bento.connectCard.buttonLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 

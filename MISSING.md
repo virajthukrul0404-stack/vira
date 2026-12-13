@@ -19,6 +19,6 @@ Everything below was **not** found in `VIRAJ_THUKRUL.pdf` or on `github.com/vira
 
 5. **Optional Pages / Socials**
    - **Additional Socials**: X (Twitter), Instagram, or Telegram links for `/links` and the footer (only LinkedIn, GitHub, and Email were provided).
-   - **Blogs (`/blogs`)**: Currently showing `"coming soon."` until real articles are supplied.
+   - **Blogs (`/blogs`)**: Populated with 3 experience posts (FixForward 2026 / Clario, Google Build with AI Bootcamp Mumbai, OpenAI Codex Meetup Mumbai).
    - **Uses (`/uses`)**: Software/stack items are populated from your resume; hardware/desk gear (`Laptop, Monitor, Peripherals`) is marked as `[PLACEHOLDER]`.
    - **Guestbook (`/guestbook`)**: Static local preview entries vs. connecting a backend/database later.

@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import type Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { siteContent } from "@/data/content";
@@ -7,11 +6,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Flip between -1 and 1 to invert scroll rotation direction:
-// -1: scroll UP -> clockwise (+deg), scroll DOWN -> counter-clockwise (-deg)
-const SCROLL_ROTATION_DIRECTION = -1;
-const SCROLL_SPEED_DEG_PER_PX = 0.25;
-const IDLE_DRIFT_DEG_PER_FRAME = 0.02;
+const ROTATION_DEG_PER_SEC = 24;
 
 const dotColorMap: Record<string, string> = {
   programming: "#f59e0b",
@@ -24,6 +19,7 @@ export function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const flowerWrapRef = useRef<HTMLDivElement>(null);
   const flowerImgRef = useRef<HTMLImageElement>(null);
+  const isHoveredRef = useRef(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -72,81 +68,44 @@ export function SkillsSection() {
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  // Scroll-driven 2D flower rotation with Lenis delta, inertia lerp, and subtle idle drift
+  // Continuous 2D flower rotation; pauses smoothly when hovered and off-screen
   useEffect(() => {
     const flowerEl = flowerImgRef.current;
     const wrapEl = flowerWrapRef.current;
     if (!flowerEl || !wrapEl) return;
 
-    const speedFactor = reducedMotion
-      ? SCROLL_SPEED_DEG_PER_PX * 0.25
-      : SCROLL_SPEED_DEG_PER_PX;
-    const idleDrift = reducedMotion
-      ? IDLE_DRIFT_DEG_PER_FRAME * 0.25
-      : IDLE_DRIFT_DEG_PER_FRAME;
-    const lerpFactor = reducedMotion ? 0.05 : 0.09;
+    const baseDegPerSec = reducedMotion
+      ? ROTATION_DEG_PER_SEC * 0.25
+      : ROTATION_DEG_PER_SEC;
 
-    let targetAngle = 0;
-    let currentAngle = 0;
-    let prevScroll: number | null = null;
+    let angle = 0;
+    let speedFactor = 1;
     let isVisible = true;
     let rafId: number | null = null;
-    let attachedLenis: Lenis | null = null;
+    let lastTs = performance.now();
 
-    const applyScrollDelta = (scrollPos: number) => {
-      if (prevScroll === null) {
-        prevScroll = scrollPos;
-        return;
-      }
-      const delta = scrollPos - prevScroll;
-      prevScroll = scrollPos;
-      if (delta !== 0) {
-        targetAngle += delta * speedFactor * SCROLL_ROTATION_DIRECTION;
-      }
-    };
-
-    const onLenisScroll = (instance: Lenis) => {
-      applyScrollDelta(instance.scroll);
-    };
-
-    const onNativeScroll = () => {
-      if (attachedLenis) return;
-      applyScrollDelta(window.scrollY);
-    };
-
-    const attachLenis = (instance: Lenis | undefined) => {
-      if (!instance || attachedLenis === instance) return;
-      if (attachedLenis) {
-        attachedLenis.off("scroll", onLenisScroll);
-      }
-      attachedLenis = instance;
-      prevScroll = instance.scroll;
-      instance.on("scroll", onLenisScroll);
-    };
-
-    const onLenisReady = (e: Event) => {
-      const custom = e as CustomEvent<Lenis>;
-      attachLenis(custom.detail);
-    };
-
-    const winWithLenis = window as Window & { __lenis?: Lenis };
-    attachLenis(winWithLenis.__lenis);
-    window.addEventListener("lenis-ready", onLenisReady);
-    window.addEventListener("scroll", onNativeScroll, { passive: true });
-
-    const tick = () => {
+    const tick = (now: number) => {
       if (!isVisible) {
         rafId = null;
         return;
       }
-      targetAngle += idleDrift;
-      currentAngle += (targetAngle - currentAngle) * lerpFactor;
-      flowerEl.style.transform = `rotate(${currentAngle.toFixed(3)}deg)`;
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+
+      const targetFactor = isHoveredRef.current ? 0 : 1;
+      speedFactor += (targetFactor - speedFactor) * Math.min(1, dt * 14);
+      if (isHoveredRef.current && speedFactor < 0.002) {
+        speedFactor = 0;
+      }
+
+      angle = (angle + baseDegPerSec * speedFactor * dt) % 360;
+      flowerEl.style.transform = `rotate(${angle.toFixed(3)}deg)`;
       rafId = requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
       if (rafId === null && isVisible) {
+        lastTs = performance.now();
         rafId = requestAnimationFrame(tick);
       }
     };
@@ -170,20 +129,21 @@ export function SkillsSection() {
     return () => {
       io.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener("lenis-ready", onLenisReady);
-      window.removeEventListener("scroll", onNativeScroll);
-      if (attachedLenis) {
-        attachedLenis.off("scroll", onLenisScroll);
-      }
     };
   }, [reducedMotion]);
 
   return (
     <section ref={sectionRef} className="relative py-20 text-center sm:py-28">
-      {/* 2D Scroll-Rotating Flower above MY SKILLSET */}
+      {/* Continuously Rotating 2D Flower above MY SKILLSET (pauses on mouse hover) */}
       <div
         ref={flowerWrapRef}
-        className="relative mx-auto flex h-64 w-64 items-center justify-center sm:h-80 sm:w-80"
+        onMouseEnter={() => {
+          isHoveredRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isHoveredRef.current = false;
+        }}
+        className="relative -mt-6 mx-auto flex h-64 w-64 items-center justify-center sm:h-80 sm:w-80"
       >
         <div
           aria-hidden="true"
@@ -194,16 +154,16 @@ export function SkillsSection() {
           src="/assets/flower.png"
           alt=""
           aria-hidden="true"
-          width={549}
-          height={549}
+          width={852}
+          height={852}
           loading="lazy"
           draggable={false}
-          className="relative z-10 h-[88%] w-[88%] select-none object-contain drop-shadow-[0_0_24px_rgba(168,85,247,0.28)] will-change-transform"
+          className="relative z-10 h-full w-full select-none object-contain drop-shadow-[0_0_24px_rgba(168,85,247,0.28)] will-change-transform"
         />
       </div>
 
-      {/* Overlapping Header */}
-      <div className="skills-heading-wrap -mt-12 relative z-10">
+      {/* Header below flower */}
+      <div className="skills-heading-wrap mt-2 relative z-10">
         <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
           <p className="skills-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.3em] text-zinc-500 dark:text-zinc-400">
             {siteContent.skills.eyebrow}

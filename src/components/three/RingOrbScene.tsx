@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSceneVisible } from "@/components/common/LazyInView";
@@ -7,59 +7,93 @@ interface RingOrbSceneProps {
   onTouchPreview?: () => void;
 }
 
-const POINTS_COUNT = 64;
-const VIEWBOX_SIZE = 200;
-const CENTER = VIEWBOX_SIZE / 2;
-const BASE_RADIUS = 70;
-const WOBBLE_RATIO = 0.125; // ~12.5% radial wobble (within 10-14%)
+const PARTICLE_COUNT = 160;
+const RING_RADIUS_RATIO = 0.35; // 70/200 of container width, matching ring footprint
 const HOVER_PADDING_PX = 20;
 
-/**
- * Convert a closed loop of (x, y) points into a smooth C2 cubic Bezier SVG path
- * using Catmull-Rom spline interpolation.
- */
-function buildClosedSplinePath(points: { x: number; y: number }[]): string {
-  const n = points.length;
-  if (n < 3) return "";
+interface Particle {
+  ringAngle: number;
+  wanderRadius: number;
+  wanderAngle: number;
+  orbitSpeed: number;
+  freq1: number;
+  freq2: number;
+  phase1: number;
+  phase2: number;
+  size: number;
+  alpha: number;
+  color: string;
+}
 
-  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = points[(i - 1 + n) % n];
-    const p1 = points[i];
-    const p2 = points[(i + 1) % n];
-    const p3 = points[(i + 2) % n];
+function createRng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s += 0x6d2b79f5;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-  }
-  return `${d} Z`;
+function lerpColorHex(angleNorm: number): string {
+  // #38bdf8 (56,189,248) -> #6366f1 (99,102,241) -> #c084fc (192,132,252)
+  const stops = [
+    [56, 189, 248],
+    [99, 102, 241],
+    [192, 132, 252],
+    [56, 189, 248],
+  ];
+  const scaled = (((angleNorm % 1) + 1) % 1) * 3;
+  const idx = Math.floor(scaled);
+  const f = scaled - idx;
+  const a = stops[idx];
+  const b = stops[idx + 1];
+  const r = Math.round(a[0] + (b[0] - a[0]) * f);
+  const g = Math.round(a[1] + (b[1] - a[1]) * f);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * f);
+  return `rgb(${r}, ${g}, ${bl})`;
 }
 
 export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
-  const gradId = useId().replace(/:/g, "");
   const containerRef = useRef<HTMLDivElement>(null);
-  const mainPathRef = useRef<SVGPathElement>(null);
-  const glowStrokeRef = useRef<SVGPathElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const innerGlowRef = useRef<HTMLDivElement>(null);
 
   const reducedMotion = useReducedMotion();
   const isVisible = useSceneVisible();
 
-  const ampRef = useRef({ value: 1 });
+  const assembleRef = useRef({ value: 0 }); // 0 = random moving particles, 1 = circular ring outline
   const isCircleRef = useRef(false);
   const touchTimerRef = useRef<number | null>(null);
   const timeRef = useRef(0);
 
+  const particles = useMemo<Particle[]>(() => {
+    const rng = createRng(4242);
+    return Array.from({ length: PARTICLE_COUNT }, (_, i) => {
+      const ringAngle = (i / PARTICLE_COUNT) * Math.PI * 2;
+      const angleNorm = i / PARTICLE_COUNT;
+      return {
+        ringAngle,
+        wanderRadius: 0.16 + rng() * 0.92,
+        wanderAngle: rng() * Math.PI * 2,
+        orbitSpeed: (rng() > 0.5 ? 1 : -1) * (0.28 + rng() * 0.55),
+        freq1: 0.55 + rng() * 1.1,
+        freq2: 0.45 + rng() * 0.95,
+        phase1: rng() * Math.PI * 2,
+        phase2: rng() * Math.PI * 2,
+        size: 1.35 + rng() * 1.65,
+        alpha: 0.55 + rng() * 0.45,
+        color: lerpColorHex(angleNorm),
+      };
+    });
+  }, []);
+
   const setCircleState = useCallback((toCircle: boolean) => {
     if (isCircleRef.current === toCircle) return;
     isCircleRef.current = toCircle;
-    gsap.to(ampRef.current, {
-      value: toCircle ? 0 : 1,
-      duration: 0.6,
+    gsap.to(assembleRef.current, {
+      value: toCircle ? 1 : 0,
+      duration: 0.65,
       ease: "power3.out",
       overwrite: true,
     });
@@ -74,18 +108,37 @@ export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
     };
   }, []);
 
-  // Main 60fps SVG blob animation loop, paused when off-screen
+  // Size canvas sharply with ResizeObserver (DPR capped at 2)
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const updateSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(container.clientWidth, 1);
+      const height = Math.max(container.clientHeight, 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    };
+
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, []);
+
+  // Main 60fps particle animation loop, paused when off-screen
   useEffect(() => {
     if (!isVisible) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     let rafId = 0;
     let lastTs = performance.now();
     const speedScale = reducedMotion ? 0.25 : 1;
-
-    const points: { x: number; y: number }[] = Array.from(
-      { length: POINTS_COUNT },
-      () => ({ x: 0, y: 0 })
-    );
 
     const renderFrame = (now: number) => {
       const dt = Math.min((now - lastTs) / 1000, 0.05);
@@ -93,43 +146,91 @@ export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
       timeRef.current += dt * speedScale;
 
       const t = timeRef.current;
-      const amp = ampRef.current.value;
+      const assemble = assembleRef.current.value;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      const cx = w / 2;
+      const cy = h / 2;
+      const ringR = Math.min(w, h) * RING_RADIUS_RATIO;
 
-      for (let i = 0; i < POINTS_COUNT; i++) {
-        const theta = (i / POINTS_COUNT) * Math.PI * 2;
-        // Layered incommensurate time frequencies so the organic contour never visibly repeats
-        const n1 = Math.sin(theta * 2 + t * 1.15);
-        const n2 = Math.cos(theta * 3 - t * 0.79 * Math.SQRT2);
-        const n3 = Math.sin(theta * 5 + t * 0.53 * 1.6180339);
-        const n4 = Math.cos(theta * 7 - t * 0.37 * Math.E);
-        const noise = n1 * 0.42 + n2 * 0.3 + n3 * 0.18 + n4 * 0.1;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
 
-        const r = BASE_RADIUS * (1 + amp * WOBBLE_RATIO * noise);
-        points[i].x = CENTER + Math.cos(theta) * r;
-        points[i].y = CENTER + Math.sin(theta) * r;
-      }
-
-      const d = buildClosedSplinePath(points);
-      if (mainPathRef.current) {
-        mainPathRef.current.setAttribute("d", d);
-      }
-      if (glowStrokeRef.current) {
-        glowStrokeRef.current.setAttribute("d", d);
-        glowStrokeRef.current.style.opacity = String(0.32 + amp * 0.28);
-      }
+      // Update inner ambient glow (tighter when assembled into a circular ring)
       if (innerGlowRef.current) {
-        // Tighter, crisper glow when snapped to a perfect circle
-        const scale = 0.86 + amp * 0.14;
-        innerGlowRef.current.style.opacity = String(0.65 + amp * 0.35);
+        const scale = 1 - assemble * 0.14;
+        innerGlowRef.current.style.opacity = String(0.95 - assemble * 0.3);
         innerGlowRef.current.style.transform = `scale(${scale.toFixed(3)})`;
       }
 
+      // Faint crisp circular ring outline fading in as particles lock onto the ring
+      if (assemble > 0.35) {
+        const ringAlpha = Math.min(1, (assemble - 0.35) / 0.65);
+        const grad = ctx.createLinearGradient(cx - ringR, cy - ringR, cx + ringR, cy + ringR);
+        grad.addColorStop(0, "#38bdf8");
+        grad.addColorStop(0.5, "#6366f1");
+        grad.addColorStop(1, "#c084fc");
+
+        ctx.save();
+        ctx.globalAlpha = ringAlpha * 0.68;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = "rgba(99, 102, 241, 0.75)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw particles: roaming freely when idle, transferring onto the circular ring on hover
+      const ringSpin = t * 0.35;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        // Organic random-like roaming coordinates inside the orb cloud
+        const a = p.wanderAngle + t * p.orbitSpeed;
+        const rJitter =
+          p.wanderRadius +
+          Math.sin(t * p.freq1 + p.phase1) * 0.16 +
+          Math.cos(t * p.freq2 + p.phase2) * 0.12;
+        const wx =
+          cx +
+          Math.cos(a) * ringR * rJitter +
+          Math.sin(t * p.freq2 * 1.3 + p.phase1) * (ringR * 0.14);
+        const wy =
+          cy +
+          Math.sin(a) * ringR * rJitter +
+          Math.cos(t * p.freq1 * 1.2 + p.phase2) * (ringR * 0.14);
+
+        // Target coordinate on the crisp circular ring outline
+        const targetAngle = p.ringAngle + ringSpin;
+        const rx = cx + Math.cos(targetAngle) * ringR;
+        const ry = cy + Math.sin(targetAngle) * ringR;
+
+        // Smooth transfer from random cloud -> circular ring outline
+        const px = wx + (rx - wx) * assemble;
+        const py = wy + (ry - wy) * assemble;
+        const pSize = p.size + (2.05 - p.size) * assemble;
+
+        ctx.globalAlpha = p.alpha * (0.85 + assemble * 0.15);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 6 + assemble * 4;
+        ctx.beginPath();
+        ctx.arc(px, py, pSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
       rafId = requestAnimationFrame(renderFrame);
     };
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [isVisible, reducedMotion]);
+  }, [isVisible, particles, reducedMotion]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
@@ -138,10 +239,8 @@ export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    const visualRingRadius = (BASE_RADIUS / VIEWBOX_SIZE) * rect.width;
-    const dist = Math.hypot(dx, dy);
+    const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+    const visualRingRadius = rect.width * RING_RADIUS_RATIO;
     setCircleState(dist <= visualRingRadius + HOVER_PADDING_PX);
   };
 
@@ -168,10 +267,7 @@ export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="relative h-full w-full select-none"
-    >
+    <div ref={containerRef} className="relative h-full w-full select-none">
       {/* Bounding circle + 20px padded pointer hit area */}
       <div
         onPointerMove={handlePointerMove}
@@ -187,43 +283,11 @@ export default function RingOrbScene({ onTouchPreview }: RingOrbSceneProps) {
         className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.34)_0%,rgba(56,189,248,0.16)_48%,transparent_72%)] blur-xl will-change-transform"
       />
 
-      <svg
-        viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
-        className="pointer-events-none relative h-full w-full overflow-visible"
+      <canvas
+        ref={canvasRef}
         aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`ring-grad-${gradId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="50%" stopColor="#6366f1" />
-            <stop offset="100%" stopColor="#c084fc" />
-          </linearGradient>
-          <filter id={`ring-glow-${gradId}`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="5" />
-          </filter>
-        </defs>
-
-        {/* Soft outer halo stroke */}
-        <path
-          ref={glowStrokeRef}
-          fill="none"
-          stroke={`url(#ring-grad-${gradId})`}
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          filter={`url(#ring-glow-${gradId})`}
-        />
-
-        {/* Crisp main gradient ring stroke */}
-        <path
-          ref={mainPathRef}
-          fill="none"
-          stroke={`url(#ring-grad-${gradId})`}
-          strokeWidth="5.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+        className="pointer-events-none relative h-full w-full"
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSceneVisible } from "@/components/common/LazyInView";
+import { WORLD_LAND_DOTS, WORLD_OUTLINE_DOTS } from "@/data/worldDots";
 
 interface GlobeSceneProps {
   coordinates: [number, number];
@@ -41,23 +42,6 @@ function getTargetQuaternionForLatLng(lat: number, lng: number): THREE.Quaternio
   const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
   const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
   return new THREE.Quaternion().setFromRotationMatrix(basis).invert();
-}
-
-// Approximate continent bounding boxes to give an authentic dotted world map look
-function isLand(lat: number, lng: number): boolean {
-  // North America
-  if (lat > 18 && lat < 70 && lng > -165 && lng < -55) return true;
-  // South America
-  if (lat > -55 && lat < 12 && lng > -82 && lng < -35) return true;
-  // Europe
-  if (lat > 36 && lat < 70 && lng > -10 && lng < 40) return true;
-  // Africa
-  if (lat > -35 && lat < 36 && lng > -18 && lng < 52) return true;
-  // Asia + India
-  if (lat > 8 && lat < 72 && lng > 40 && lng < 145) return true;
-  // Australia
-  if (lat > -40 && lat < -11 && lng > 113 && lng < 154) return true;
-  return false;
 }
 
 function createCircleDotTexture(): THREE.CanvasTexture {
@@ -161,33 +145,23 @@ function DottedGlobe({
     };
   }, [dotTexture]);
 
-  const { landPositions, oceanPositions } = useMemo(() => {
-    const land: number[] = [];
-    const ocean: number[] = [];
-    const samples = 2400;
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const { outlinePositions, landPositions } = useMemo(() => {
+    const outlineScale = (GLOBE_RADIUS + 0.004) / 1000;
+    const landScale = GLOBE_RADIUS / 1000;
 
-    for (let i = 0; i < samples; i++) {
-      const y = 1 - (i / (samples - 1)) * 2;
-      const r = Math.sqrt(1 - y * y);
-      const theta = goldenAngle * i;
-      const x = Math.cos(theta) * r;
-      const z = Math.sin(theta) * r;
+    const outline = new Float32Array(WORLD_OUTLINE_DOTS.length);
+    for (let i = 0; i < WORLD_OUTLINE_DOTS.length; i++) {
+      outline[i] = WORLD_OUTLINE_DOTS[i] * outlineScale;
+    }
 
-      const lat = Math.asin(y) * (180 / Math.PI);
-      const lng = Math.atan2(z, -x) * (180 / Math.PI) - 180;
-      const normalizedLng = ((lng + 540) % 360) - 180;
-
-      if (isLand(lat, normalizedLng)) {
-        land.push(x * GLOBE_RADIUS, y * GLOBE_RADIUS, z * GLOBE_RADIUS);
-      } else if (i % 3 === 0) {
-        ocean.push(x * GLOBE_RADIUS, y * GLOBE_RADIUS, z * GLOBE_RADIUS);
-      }
+    const land = new Float32Array(WORLD_LAND_DOTS.length);
+    for (let i = 0; i < WORLD_LAND_DOTS.length; i++) {
+      land[i] = WORLD_LAND_DOTS[i] * landScale;
     }
 
     return {
-      landPositions: new Float32Array(land),
-      oceanPositions: new Float32Array(ocean),
+      outlinePositions: outline,
+      landPositions: land,
     };
   }, []);
 
@@ -321,7 +295,7 @@ function DottedGlobe({
         />
       </mesh>
 
-      {/* Round Fibonacci land dots */}
+      {/* Dotted landmass fill (no ocean dots) */}
       <points>
         <bufferGeometry>
           <bufferAttribute
@@ -332,34 +306,34 @@ function DottedGlobe({
           />
         </bufferGeometry>
         <pointsMaterial
-          size={0.052}
+          size={0.036}
           map={dotTexture}
           alphaTest={0.05}
-          color="#e4e4e7"
+          color="#d4d4d8"
           transparent
-          opacity={0.84}
+          opacity={0.46}
           sizeAttenuation
           depthWrite={false}
         />
       </points>
 
-      {/* Sparse round ocean dots */}
+      {/* Crisp white dotted country & coastline outlines */}
       <points>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            count={oceanPositions.length / 3}
-            array={oceanPositions}
+            count={outlinePositions.length / 3}
+            array={outlinePositions}
             itemSize={3}
           />
         </bufferGeometry>
         <pointsMaterial
-          size={0.032}
+          size={0.048}
           map={dotTexture}
           alphaTest={0.05}
-          color="#71717a"
+          color="#ffffff"
           transparent
-          opacity={0.38}
+          opacity={0.94}
           sizeAttenuation
           depthWrite={false}
         />
