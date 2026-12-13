@@ -125,12 +125,105 @@ body {
   animation: spin-slow 12s linear infinite;
 }
 
+/* Shared Curtains Card Glow Tokens & Interactive Arc */
+.curtain-glow-green {
+  --curtain-glow-core: #2ea043;
+  --curtain-glow-highlight: #3fb950;
+  --curtain-glow-edge: #238636;
+  --curtain-glow-core-rgb: 46, 160, 67;
+  --curtain-glow-highlight-rgb: 63, 185, 80;
+  --curtain-glow-edge-rgb: 35, 134, 54;
+}
+
+.curtain-glow-pink {
+  /* Derived from Tailwind pink-500 (#EC4899) used on "signature" */
+  --curtain-glow-core: #ec4899;
+  --curtain-glow-highlight: #f472b6;
+  --curtain-glow-edge: #dc0973;
+  --curtain-glow-core-rgb: 236, 72, 153;
+  --curtain-glow-highlight-rgb: 244, 114, 182;
+  --curtain-glow-edge-rgb: 220, 9, 115;
+}
+
+.curtain-glow-spotify {
+  /* Official Spotify brand green (#1DB954) */
+  --curtain-glow-core: #1db954;
+  --curtain-glow-highlight: #1ed760;
+  --curtain-glow-edge: #158a3e;
+  --curtain-glow-core-rgb: 29, 185, 84;
+  --curtain-glow-highlight-rgb: 30, 215, 96;
+  --curtain-glow-edge-rgb: 21, 138, 62;
+}
+
+.curtain-glow-card {
+  border-color: rgba(var(--curtain-glow-highlight-rgb), 0.16);
+  box-shadow:
+    inset 0 0 24px rgba(var(--curtain-glow-core-rgb), 0.05),
+    0 0 18px rgba(var(--curtain-glow-core-rgb), 0.06);
+  transition:
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.curtain-glow-edge-tint {
+  box-shadow: inset 0 -18px 34px rgba(var(--curtain-glow-edge-rgb), 0.1);
+  transition: box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.curtain-glow-arc {
+  opacity: 0.55;
+  transform: scale(1);
+  transform-origin: center bottom;
+  transition:
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.curtain-glow-arc-border {
+  border-color: rgba(var(--curtain-glow-core-rgb), 0.78);
+}
+
+.curtain-glow-arc-fill {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(var(--curtain-glow-highlight-rgb), 0.34) 0%,
+    rgba(var(--curtain-glow-core-rgb), 0.24) 34%,
+    rgba(var(--curtain-glow-edge-rgb), 0.12) 56%,
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .curtain-glow-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: rgba(var(--curtain-glow-highlight-rgb), 0.45);
+    box-shadow:
+      inset 0 0 30px rgba(var(--curtain-glow-core-rgb), 0.12),
+      0 0 32px rgba(var(--curtain-glow-highlight-rgb), 0.2);
+  }
+
+  .curtain-glow-card:hover .curtain-glow-edge-tint {
+    box-shadow: inset 0 -22px 40px rgba(var(--curtain-glow-edge-rgb), 0.16);
+  }
+
+  .curtain-glow-card:hover .curtain-glow-arc {
+    opacity: 0.9;
+    transform: scale(1.35);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animated-gradient-border {
     animation-duration: 20s;
   }
   .animate-spin-slow {
     animation-duration: 48s;
+  }
+  .curtain-glow-card,
+  .curtain-glow-edge-tint,
+  .curtain-glow-arc {
+    transition-duration: 0.01ms;
   }
   * {
     scroll-behavior: auto !important;

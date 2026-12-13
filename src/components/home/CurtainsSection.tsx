@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, ArrowUpRight, Disc3 } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -15,6 +15,160 @@ interface SpotifyTrackState {
   album: string;
   albumImageUrl: string;
   songUrl: string;
+}
+
+interface CurtainGlowCardProps {
+  tone: "green" | "pink" | "spotify";
+  reducedMotion: boolean;
+  href?: string;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  focusRingClass?: string;
+  extraClassName?: string;
+  children: ReactNode;
+}
+
+function CurtainGlowCard({
+  tone,
+  reducedMotion,
+  href,
+  target,
+  rel,
+  ariaLabel,
+  focusRingClass = "",
+  extraClassName = "",
+  children,
+}: CurtainGlowCardProps) {
+  const cardRef = useRef<HTMLDivElement & HTMLAnchorElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const targetXRef = useRef(0);
+  const currentXRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+
+  const stopLoop = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const tick = useCallback(() => {
+    const next = currentXRef.current + (targetXRef.current - currentXRef.current) * 0.12;
+    currentXRef.current = next;
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translate3d(${next.toFixed(2)}px, 0, 0)`;
+    }
+    if (Math.abs(targetXRef.current - next) > 0.15) {
+      rafRef.current = requestAnimationFrame(tick);
+    } else {
+      currentXRef.current = targetXRef.current;
+      if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(${targetXRef.current.toFixed(2)}px, 0, 0)`;
+      }
+      rafRef.current = null;
+    }
+  }, []);
+
+  const startLoop = useCallback(() => {
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(tick);
+    }
+  }, [tick]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      stopLoop();
+      targetXRef.current = 0;
+      currentXRef.current = 0;
+      if (trackRef.current) {
+        trackRef.current.style.transform = "translate3d(0px, 0, 0)";
+      }
+    }
+    return stopLoop;
+  }, [reducedMotion, stopLoop]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reducedMotion || e.pointerType === "touch") return;
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    const maxOffset = rect.width * 0.28;
+    targetXRef.current = Math.max(-maxOffset, Math.min(maxOffset, relX * rect.width * 0.58));
+    startLoop();
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    targetXRef.current = 0;
+    if (!reducedMotion) {
+      startLoop();
+    }
+  };
+
+  const toneClass =
+    tone === "green"
+      ? "curtain-glow-green"
+      : tone === "spotify"
+        ? "curtain-glow-spotify"
+        : "curtain-glow-pink";
+  const sharedClassName = `curtain-card curtain-glow-card ${toneClass} group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border bg-[var(--bg-card)] p-6 ${extraClassName} ${focusRingClass}`;
+
+  const glowLayers = (
+    <>
+      <div
+        aria-hidden="true"
+        className="curtain-glow-edge-tint pointer-events-none absolute inset-0 z-[1] rounded-[inherit]"
+      />
+      <div
+        ref={trackRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] will-change-transform"
+      >
+        <div className="curtain-glow-arc h-full w-full will-change-[transform,opacity]">
+          <div className="curtain-glow-arc-border pointer-events-none absolute -bottom-24 left-1/2 h-52 w-[125%] -translate-x-1/2 rounded-[100%] border-[14px] blur-md" />
+          <div className="curtain-glow-arc-fill pointer-events-none absolute -bottom-12 left-1/2 h-40 w-full -translate-x-1/2" />
+        </div>
+      </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        ref={cardRef}
+        href={href}
+        target={target}
+        rel={rel}
+        aria-label={ariaLabel}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className={sharedClassName}
+      >
+        {glowLayers}
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={sharedClassName}
+    >
+      {glowLayers}
+      {children}
+    </div>
+  );
 }
 
 export function CurtainsSection() {
@@ -156,24 +310,16 @@ export function CurtainsSection() {
 
       {/* 3 Equal Cards */}
       <div className="curtains-grid mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {/* Card 1: Open Source GitHub Spotlight with Glowing Green Arc */}
-        <a
+        {/* Card 1: Open Source GitHub Spotlight with Shared Interactive Green Glow */}
+        <CurtainGlowCard
+          tone="green"
+          reducedMotion={reducedMotion}
           href={siteContent.curtains.spotlightCard.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${siteContent.curtains.spotlightCard.brand} — ${siteContent.curtains.spotlightCard.ctaLabel} (${siteContent.curtains.spotlightCard.footerText})`}
-          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[#3FB950]/45 hover:shadow-[0_0_28px_rgba(63,185,80,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3FB950]"
+          ariaLabel={`${siteContent.curtains.spotlightCard.brand} — ${siteContent.curtains.spotlightCard.ctaLabel} (${siteContent.curtains.spotlightCard.footerText})`}
+          focusRingClass="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3FB950]"
         >
-          {/* Glowing GitHub Green Arc */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/2 h-52 w-[125%] -translate-x-1/2 rounded-[100%] border-[14px] border-[#2EA043]/80 opacity-80 blur-md transition-opacity duration-300 group-hover:opacity-100"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 left-1/2 h-40 w-full -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(63,185,80,0.32)_0%,rgba(46,160,67,0.22)_34%,rgba(35,134,54,0.10)_56%,transparent_70%)]"
-          />
-
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-sm font-bold text-[#3FB950]">
               <svg
@@ -196,20 +342,23 @@ export function CurtainsSection() {
             </h3>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between pt-8 text-xs">
-            <span className="font-mono text-zinc-500">
+          <div className="relative z-10 flex items-center justify-between gap-3 pt-8 text-xs">
+            <span
+              title={siteContent.curtains.spotlightCard.footerText}
+              className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-500 sm:text-xs"
+            >
               {siteContent.curtains.spotlightCard.footerText}
             </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)] transition-transform duration-200 group-hover:translate-x-1">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold text-[var(--text-primary)] transition-transform duration-200 group-hover:translate-x-1">
               {siteContent.curtains.spotlightCard.ctaLabel}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </span>
           </div>
-        </a>
+        </CurtainGlowCard>
 
-        {/* Card 2: Guestbook */}
-        <div className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)]">
-          <div>
+        {/* Card 2: Guestbook with Shared Interactive Pink Glow */}
+        <CurtainGlowCard tone="pink" reducedMotion={reducedMotion}>
+          <div className="relative z-10">
             <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-zinc-500">
               {siteContent.curtains.guestbookCard.eyebrow}
             </p>
@@ -224,9 +373,9 @@ export function CurtainsSection() {
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-6">
-            <div className="flex items-center gap-2.5">
-              <div className="flex -space-x-2">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 gap-y-3 pt-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex shrink-0 -space-x-2">
                 {["V", "C", "A"].map((letter, idx) => (
                   <span
                     key={idx}
@@ -236,28 +385,31 @@ export function CurtainsSection() {
                   </span>
                 ))}
               </div>
-              <span className="text-xs text-zinc-500">
+              <span className="truncate text-xs text-zinc-500">
                 {siteContent.curtains.guestbookCard.caption}
               </span>
             </div>
 
             <Link
               to={siteContent.curtains.guestbookCard.path}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-black px-4 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(249,115,22,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] hover:border-amber-400/70"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/40 bg-black px-4 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(249,115,22,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] hover:border-amber-400/70"
             >
               <span>{siteContent.curtains.guestbookCard.buttonLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Link>
           </div>
-        </div>
+        </CurtainGlowCard>
 
-        {/* Card 3: Last Played / Spotify Card with Spinning Vinyl */}
-        <a
+        {/* Card 3: Last Played / Spotify Card with Spinning Vinyl & Spotify Green Glow */}
+        <CurtainGlowCard
+          tone="spotify"
+          reducedMotion={reducedMotion}
           href={track.songUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${track.isPlaying ? "Now Playing" : "Last Played"}: ${track.title} by ${track.artist} on Spotify`}
-          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 pb-0 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          ariaLabel={`${track.isPlaying ? "Now Playing" : "Last Played"}: ${track.title} by ${track.artist} on Spotify`}
+          extraClassName="pb-0"
+          focusRingClass="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954]"
         >
           {/* Atmospheric Album Art Backdrop */}
           <img
@@ -265,19 +417,26 @@ export function CurtainsSection() {
             alt=""
             aria-hidden="true"
             loading="lazy"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-35 transition-opacity duration-300 group-hover:opacity-45"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-top opacity-35 transition-opacity duration-300 group-hover:opacity-45"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-black/90"
+            className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-black/75 via-black/55 to-black/90"
           />
 
           <div className="relative z-10">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1DB954] text-black">
-                  <Disc3 className="h-3.5 w-3.5" />
-                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="#1DB954"
+                  aria-hidden="true"
+                  className="h-5 w-5 shrink-0"
+                >
+                  <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
+                </svg>
                 <span>
                   {track.isPlaying
                     ? siteContent.curtains.musicCard.nowPlayingHeading
@@ -315,7 +474,7 @@ export function CurtainsSection() {
               />
             </div>
           </div>
-        </a>
+        </CurtainGlowCard>
       </div>
     </section>
   );
