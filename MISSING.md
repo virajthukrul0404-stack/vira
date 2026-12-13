@@ -17,10 +17,7 @@ Everything below was **not** found in `VIRAJ_THUKRUL.pdf` or on `github.com/vira
 4. **Testimonials ("The Voices Behind")**
    - Currently populated with clearly marked `isPlaceholder: true` cards. Please supply 4–6 real quotes (name, role/organization, quote, and optional avatar) if you want real testimonials, or let me know if you prefer to omit/customize this section.
 
-5. **Behind the Curtains — "Last Played" Music Card**
-   - Static placeholder track/artist/album/cover art. Let me know what favorite song/album you'd like featured here.
-
-6. **Optional Pages / Socials**
+5. **Optional Pages / Socials**
    - **Additional Socials**: X (Twitter), Instagram, or Telegram links for `/links` and the footer (only LinkedIn, GitHub, and Email were provided).
    - **Blogs (`/blogs`)**: Currently has 2 `[PLACEHOLDER]` drafts; provide real articles or let me know if `/blogs` should show a "Coming Soon" state.
    - **Uses (`/uses`)**: Software/stack items are populated from your resume; hardware/desk gear (`Laptop, Monitor, Peripherals`) is marked as `[PLACEHOLDER]`.

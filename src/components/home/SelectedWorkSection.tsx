@@ -46,17 +46,17 @@ function ProjectMockupCard({ project }: { project: ProjectItem }) {
                     </div>
                     <div>
                       <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-500">
-                        MOBILE VIEW {idx + 1}
+                        HIGHLIGHT 0{idx + 1}
                       </div>
                       <div className="mt-1 text-xs font-bold text-white">
                         {project.title}
                       </div>
-                      <div className="mt-1.5 line-clamp-2 text-[9px] leading-relaxed text-zinc-400">
+                      <div className="mt-1.5 line-clamp-3 text-[9px] leading-relaxed text-zinc-400">
                         {project.bullets[idx] ?? project.subtitle}
                       </div>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center font-mono text-[8px] uppercase tracking-wider text-zinc-400">
-                      Preview Mockup
+                      {project.tech[idx] ?? project.role ?? "Production"}
                     </div>
                   </div>
                 )}
@@ -116,8 +116,8 @@ function ProjectMockupCard({ project }: { project: ProjectItem }) {
                       </span>
                     ))}
                   </div>
-                  <span className="font-mono text-[9px] text-zinc-500">
-                    {project.mockups.isPlaceholder ? "SCREENSHOT PLACEHOLDER" : "LIVE"}
+                  <span className="font-mono text-[9px] text-zinc-400">
+                    {project.liveUrl ? "LIVE" : "GITHUB"}
                   </span>
                 </div>
               </>
@@ -131,6 +131,7 @@ function ProjectMockupCard({ project }: { project: ProjectItem }) {
 
 export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -150,41 +151,64 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
         });
       });
 
-      if (!reducedMotion && progressBarRef.current && knobRef.current) {
-        gsap.to(progressBarRef.current, {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".projects-list-container",
-            start: "top 40%",
-            end: "bottom 75%",
-            scrub: true,
-          },
-        });
+      const syncTimelineProgress = (progress: number) => {
+        const clamped = Math.max(0, Math.min(1, progress));
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleY(${clamped})`;
+        }
+        if (knobRef.current && trackRef.current) {
+          const trackHeight = trackRef.current.clientHeight;
+          const knobHalf = knobRef.current.offsetHeight / 2;
+          const y = clamped * trackHeight - knobHalf;
+          knobRef.current.style.transform = `translate3d(-50%, ${y}px, 0)`;
+        }
+      };
 
-        gsap.to(knobRef.current, {
-          top: "100%",
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".projects-list-container",
-            start: "top 40%",
-            end: "bottom 75%",
-            scrub: true,
-          },
-        });
+      ScrollTrigger.create({
+        trigger: ".projects-list-container",
+        start: "top 60%",
+        end: "bottom 60%",
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => syncTimelineProgress(self.progress),
+        onRefresh: (self) => syncTimelineProgress(self.progress),
+      });
 
+      blocks.forEach((block) => {
+        gsap.fromTo(
+          block,
+          { opacity: 0, y: 40, filter: "blur(8px)" },
+          {
+            opacity: 1,
+            y: 0,
+            filter: "none",
+            duration: reducedMotion ? 1.6 : 0.85,
+            ease: "power3.out",
+            clearProps: "transform,filter",
+            scrollTrigger: {
+              trigger: block,
+              start: "top 80%",
+              once: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      if (!reducedMotion) {
         gsap.utils.toArray<HTMLElement>(".mockup-parallax").forEach((el) => {
           gsap.fromTo(
             el,
-            { yPercent: -6 },
+            { yPercent: -8 },
             {
-              yPercent: 6,
+              yPercent: 8,
               ease: "none",
               scrollTrigger: {
                 trigger: el,
                 start: "top bottom",
                 end: "bottom top",
                 scrub: true,
+                invalidateOnRefresh: true,
               },
             }
           );
@@ -211,7 +235,7 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                     ? { opacity: 0 }
                     : { opacity: 0, y: 16, filter: "blur(6px)" }
                 }
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                animate={{ opacity: 1, y: 0, filter: "none" }}
                 exit={
                   reducedMotion
                     ? { opacity: 0 }
@@ -265,7 +289,7 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                       href={activeProject.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-[var(--border-hover)]"
                     >
                       <span>Live Demo</span>
                       <ExternalLink className="h-3 w-3" />
@@ -275,7 +299,7 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                     href={activeProject.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-zinc-500 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400"
                   >
                     <Github className="h-3.5 w-3.5" />
                     <span>Source</span>
@@ -288,20 +312,25 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
 
         {/* Center Vertical Scroll Progress Track with Avatar Knob */}
         <div className="hidden lg:col-span-1 lg:flex lg:justify-center">
-          <div className="sticky top-28 h-[52vh] w-[3px] rounded-full bg-zinc-300/40 dark:bg-white/10">
+          <div
+            ref={trackRef}
+            className="sticky top-28 h-[52vh] w-[3px] rounded-full bg-zinc-300/40 dark:bg-white/10"
+          >
             <div
               ref={progressBarRef}
-              style={{ transformOrigin: "top", transform: "scaleY(0.05)" }}
-              className="h-full w-full rounded-full bg-gradient-to-b from-amber-400 via-red-500 to-purple-500"
+              style={{ transformOrigin: "top", transform: "scaleY(0)" }}
+              className="h-full w-full rounded-full bg-gradient-to-b from-amber-400 via-red-500 to-purple-500 will-change-transform"
             />
             <div
               ref={knobRef}
-              style={{ top: "0%" }}
-              className="absolute left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-[#0d0d10] shadow-[0_0_20px_rgba(0,0,0,0.65)]"
+              style={{ top: 0, transform: "translate3d(-50%, -18px, 0)" }}
+              className="absolute left-1/2 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-[#0d0d10] shadow-[0_0_20px_rgba(0,0,0,0.65)] will-change-transform"
             >
               <img
                 src={siteContent.profile.avatarImage ?? siteContent.profile.githubAvatarUrl}
                 alt={siteContent.profile.fullName}
+                width={36}
+                height={36}
                 loading="lazy"
                 className="h-full w-full object-cover"
               />
@@ -337,6 +366,28 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
                     </span>
                   ))}
                 </div>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-[var(--border-hover)]"
+                    >
+                      <span>Live Demo</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-zinc-500 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400"
+                  >
+                    <Github className="h-3.5 w-3.5" />
+                    <span>Source</span>
+                  </a>
+                </div>
               </div>
 
               <ProjectMockupCard project={project} />
@@ -350,7 +401,7 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
         <div className="mt-14 flex justify-center">
           <Link
             to="/projects"
-            className="group inline-flex items-center gap-3 text-sm font-medium text-zinc-500 transition-colors hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
+            className="group inline-flex items-center gap-3 text-sm font-medium text-zinc-500 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
           >
             <span>See more projects</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] transition-transform duration-300 group-hover:translate-x-1 group-hover:border-[var(--border-hover)]">

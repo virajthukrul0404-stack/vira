@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   ChevronDown,
   Command,
@@ -28,6 +28,8 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMoreOpen(false);
@@ -43,6 +45,31 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
+
+  useEffect(() => {
+    if (!moreOpen && !mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMoreOpen(false);
+        setMobileOpen(false);
+        moreButtonRef.current?.focus();
+      } else if (moreOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+        const links = moreMenuRef.current?.querySelectorAll<HTMLAnchorElement>("a");
+        if (!links || links.length === 0) return;
+        e.preventDefault();
+        const currentIdx = Array.from(links).indexOf(
+          document.activeElement as HTMLAnchorElement
+        );
+        const nextIdx =
+          e.key === "ArrowDown"
+            ? (currentIdx + 1) % links.length
+            : (currentIdx - 1 + links.length) % links.length;
+        links[nextIdx]?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [moreOpen, mobileOpen]);
 
   const isMoreActive = moreRoutes.includes(location.pathname);
 
@@ -83,6 +110,7 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
             aria-label="Primary Navigation"
             className="flex items-center gap-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--nav-bg)] p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl"
           >
+            <LayoutGroup id="nav-pill">
             {siteContent.navigation.primary.map((item) => {
               const active =
                 item.path === "/"
@@ -93,7 +121,7 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`relative z-10 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none ${
+                  className={`relative z-10 rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/50 ${
                     active
                       ? "text-[var(--nav-pill-active-text)]"
                       : "text-zinc-500 hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
@@ -117,10 +145,12 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
 
             {/* More Dropdown Trigger */}
             <button
+              ref={moreButtonRef}
               type="button"
               onClick={() => setMoreOpen((prev) => !prev)}
               aria-expanded={moreOpen}
-              className={`relative z-10 flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none ${
+              aria-haspopup="menu"
+              className={`relative z-10 flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/50 ${
                 isMoreActive
                   ? "text-[var(--nav-pill-active-text)]"
                   : "text-zinc-500 hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
@@ -144,6 +174,7 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
                 }`}
               />
             </button>
+            </LayoutGroup>
 
             <span className="mx-1.5 h-5 w-px bg-[var(--border-subtle)]" />
 
@@ -152,7 +183,7 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-black/5 text-zinc-600 transition-all duration-200 hover:scale-105 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-black/5 text-zinc-600 transition-all duration-200 hover:scale-105 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-white/50"
             >
               <Contrast
                 className={`h-3.5 w-3.5 transition-transform duration-300 ${
@@ -164,7 +195,7 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
             {/* Book a Call CTA */}
             <Link
               to={siteContent.navigation.cta.path}
-              className="ml-1 rounded-full border border-[var(--border-subtle)] bg-black/5 px-4 py-1.5 text-[13px] font-medium text-[var(--text-primary)] transition-all duration-200 hover:border-[var(--border-hover)] hover:bg-black/10 dark:bg-white/[0.07] dark:text-white/90 dark:hover:bg-white/[0.14]"
+              className="ml-1 rounded-full border border-[var(--border-subtle)] bg-black/5 px-4 py-1.5 text-[13px] font-medium text-[var(--text-primary)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-[var(--border-hover)] hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:bg-white/[0.07] dark:text-white/90 dark:hover:bg-white/[0.14] dark:focus-visible:ring-white/50"
             >
               {siteContent.navigation.cta.label}
             </Link>
@@ -174,6 +205,9 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
           <AnimatePresence>
             {moreOpen && (
               <motion.div
+                ref={moreMenuRef}
+                role="menu"
+                aria-label="More pages"
                 initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
@@ -183,7 +217,8 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
                 {/* Labs Feature Card with 3D Box SVG */}
                 <Link
                   to={siteContent.navigation.more.featured.path}
-                  className="group relative col-span-5 flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-zinc-100/80 p-3.5 transition-colors hover:border-[var(--border-hover)] hover:bg-zinc-200/70 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
+                  role="menuitem"
+                  className="group relative col-span-5 flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-zinc-100/80 p-3.5 transition-colors hover:border-[var(--border-hover)] hover:bg-zinc-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] dark:focus-visible:ring-white/50"
                 >
                   <div>
                     <div className="text-sm font-semibold text-[var(--text-primary)]">
@@ -256,7 +291,8 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
                       >
                         <Link
                           to={sub.path}
-                          className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-zinc-100/80 px-3.5 py-2.5 transition-colors hover:border-[var(--border-hover)] hover:bg-zinc-200/70 dark:bg-white/[0.03] dark:hover:bg-white/[0.07]"
+                          role="menuitem"
+                          className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-zinc-100/80 px-3.5 py-2.5 transition-colors hover:border-[var(--border-hover)] hover:bg-zinc-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:bg-white/[0.03] dark:hover:bg-white/[0.07] dark:focus-visible:ring-white/50"
                         >
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-black/5 text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300">
                             <Icon className="h-4 w-4" />
@@ -293,7 +329,7 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
             onClick={onOpenCommand}
             aria-label="Open command palette (Ctrl+K)"
             title="Command Palette (Ctrl+K)"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--nav-bg)] text-zinc-600 shadow-lg backdrop-blur-xl transition-all duration-200 hover:scale-105 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-300 dark:hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--nav-bg)] text-zinc-600 shadow-lg backdrop-blur-xl transition-all duration-200 hover:scale-105 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-white/50"
           >
             <Command className="h-4 w-4" />
           </button>
@@ -301,8 +337,9 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--nav-bg)] text-[var(--text-primary)] backdrop-blur-xl md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--nav-bg)] text-[var(--text-primary)] backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/50 md:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

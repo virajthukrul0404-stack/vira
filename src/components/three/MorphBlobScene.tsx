@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSceneVisible } from "@/components/common/LazyInView";
 
 function ChromeMorphBlob({
   pointer,
@@ -11,7 +12,7 @@ function ChromeMorphBlob({
   const meshRef = useRef<THREE.Mesh>(null);
   const reducedMotion = useReducedMotion();
 
-  const geometry = useMemo(() => new THREE.IcosahedronGeometry(1.35, 32), []);
+  const geometry = useMemo(() => new THREE.IcosahedronGeometry(1.35, 5), []);
   const basePositions = useMemo(() => {
     const pos = geometry.attributes.position.array as Float32Array;
     return new Float32Array(pos);
@@ -19,7 +20,8 @@ function ChromeMorphBlob({
 
   useFrame((state) => {
     if (!meshRef.current) return;
-    const t = reducedMotion ? 0 : state.clock.elapsedTime;
+    if (reducedMotion) return;
+    const t = state.clock.elapsedTime;
     const posAttr = geometry.attributes.position;
     const arr = posAttr.array as Float32Array;
 
@@ -44,19 +46,17 @@ function ChromeMorphBlob({
     posAttr.needsUpdate = true;
     geometry.computeVertexNormals();
 
-    if (!reducedMotion) {
-      meshRef.current.rotation.y += 0.0045;
-      meshRef.current.rotation.x = THREE.MathUtils.lerp(
-        meshRef.current.rotation.x,
-        pointer.current.y * 0.4,
-        0.05
-      );
-      meshRef.current.rotation.z = THREE.MathUtils.lerp(
-        meshRef.current.rotation.z,
-        -pointer.current.x * 0.35,
-        0.05
-      );
-    }
+    meshRef.current.rotation.y += 0.0045;
+    meshRef.current.rotation.x = THREE.MathUtils.lerp(
+      meshRef.current.rotation.x,
+      pointer.current.y * 0.4,
+      0.05
+    );
+    meshRef.current.rotation.z = THREE.MathUtils.lerp(
+      meshRef.current.rotation.z,
+      -pointer.current.x * 0.35,
+      0.05
+    );
   });
 
   return (
@@ -75,6 +75,7 @@ function ChromeMorphBlob({
 
 export default function MorphBlobScene() {
   const pointer = useRef({ x: 0, y: 0 });
+  const isVisible = useSceneVisible();
 
   return (
     <div
@@ -91,7 +92,10 @@ export default function MorphBlobScene() {
       }}
     >
       <Canvas
-        dpr={[1, 1.75]}
+        className="h-full w-full"
+        style={{ width: "100%", height: "100%" }}
+        frameloop={isVisible ? "always" : "never"}
+        dpr={[1, 2]}
         camera={{ position: [0, 0, 4.3], fov: 38 }}
         gl={{ antialias: true, alpha: true }}
       >

@@ -18,19 +18,40 @@ export function CTASection() {
     const ctx = gsap.context(() => {
       if (reducedMotion) return;
       gsap.fromTo(
+        ".cta-heading-reveal",
+        { yPercent: 108, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.12,
+          ease: "power4.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         ".cta-reveal",
-        { opacity: 0, y: 28, filter: "blur(6px)" },
+        { opacity: 0, y: 40, filter: "blur(6px)" },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
+          filter: "none",
           duration: 0.85,
-          stagger: 0.1,
+          stagger: 0.08,
           ease: "power3.out",
+          clearProps: "transform,filter",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 85%",
+            start: "top 80%",
             once: true,
+            invalidateOnRefresh: true,
           },
         }
       );
@@ -47,28 +68,34 @@ export function CTASection() {
           className="cta-reveal group block focus-visible:outline-none"
         >
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-white/20 bg-zinc-900 shadow-lg transition-transform duration-300 group-hover:scale-105 sm:h-16 sm:w-16">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-white/20 bg-zinc-900 shadow-lg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
               <img
                 src={siteContent.profile.avatarImage ?? siteContent.profile.githubAvatarUrl}
                 alt={siteContent.profile.fullName}
+                width={64}
+                height={64}
                 loading="lazy"
                 className="h-full w-full object-cover"
               />
             </div>
-            <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[4.5rem]">
-              {siteContent.cta.headingTop}
-            </h2>
+            <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+              <h2 className="cta-heading-reveal font-display text-4xl font-bold leading-[1.08] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[4.5rem]">
+                {siteContent.cta.headingTop}
+              </h2>
+            </div>
           </div>
-          <p className="mt-1 font-display text-4xl font-bold leading-[1.02] tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-400 sm:text-6xl lg:text-[4.5rem]">
-            {siteContent.cta.headingBottom}
-          </p>
+          <div className="mt-1 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+            <p className="cta-heading-reveal font-display text-4xl font-bold leading-[1.1] tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-400 sm:text-6xl lg:text-[4.5rem]">
+              {siteContent.cta.headingBottom}
+            </p>
+          </div>
         </Link>
 
         {/* Three.js Glowing Wobbling Blue-Purple Ring Orb */}
         <Link
           to="/book-call"
           aria-label="Book a call or contact Viraj"
-          className="cta-reveal relative h-36 w-36 shrink-0 self-end transition-transform duration-300 hover:scale-105 sm:h-44 sm:w-44 md:self-auto"
+          className="cta-reveal relative h-36 w-36 shrink-0 self-end transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 sm:h-44 sm:w-44 md:self-auto"
         >
           <LazyInView
             className="h-full w-full"

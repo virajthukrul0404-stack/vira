@@ -1,35 +1,114 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Disc3, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Disc3, Sparkles } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+interface SpotifyTrackState {
+  isPlaying: boolean;
+  title: string;
+  artist: string;
+  album: string;
+  albumImageUrl: string;
+  songUrl: string;
+}
+
 export function CurtainsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const [track, setTrack] = useState<SpotifyTrackState>({
+    isPlaying: false,
+    title: siteContent.curtains.musicCard.trackTitle,
+    artist: siteContent.curtains.musicCard.artist,
+    album: siteContent.curtains.musicCard.album,
+    albumImageUrl: siteContent.curtains.musicCard.coverImage,
+    songUrl: siteContent.curtains.musicCard.spotifyUrl,
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/spotify")
+      .then((res) => {
+        const ct = res.headers.get("content-type") ?? "";
+        if (!res.ok || !ct.includes("application/json")) {
+          throw new Error("Spotify endpoint unavailable");
+        }
+        return res.json();
+      })
+      .then(
+        (data: {
+          configured?: boolean;
+          isPlaying?: boolean;
+          title?: string;
+          artist?: string;
+          album?: string;
+          albumImageUrl?: string | null;
+          songUrl?: string;
+        }) => {
+          if (!active || !data.configured || !data.title) return;
+          setTrack({
+            isPlaying: Boolean(data.isPlaying),
+            title: data.title,
+            artist: data.artist ?? siteContent.curtains.musicCard.artist,
+            album: data.album ?? siteContent.curtains.musicCard.album,
+            albumImageUrl:
+              data.albumImageUrl ?? siteContent.curtains.musicCard.coverImage,
+            songUrl: data.songUrl ?? siteContent.curtains.musicCard.spotifyUrl,
+          });
+        }
+      )
+      .catch(() => {
+        // Keep Humraah fallback when running locally or before Spotify env vars are added
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (reducedMotion) return;
 
       gsap.fromTo(
+        ".curtains-heading-reveal",
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.12,
+          ease: "power4.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         ".curtain-card",
-        { opacity: 0, y: 36, filter: "blur(8px)" },
+        { opacity: 0, y: 40, filter: "blur(8px)" },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
+          filter: "none",
           duration: 0.85,
           stagger: 0.08,
           ease: "power3.out",
+          clearProps: "transform,filter",
           scrollTrigger: {
             trigger: ".curtains-grid",
-            start: "top 82%",
+            start: "top 80%",
             once: true,
+            invalidateOnRefresh: true,
           },
         }
       );
@@ -42,15 +121,21 @@ export function CurtainsSection() {
     <section ref={sectionRef} className="relative py-16 sm:py-24">
       {/* Header */}
       <div className="text-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">
-          {siteContent.curtains.eyebrow}
-        </p>
-        <h2 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-5xl">
-          {siteContent.curtains.headingRegular}
-          <span className="block bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text font-serif font-normal italic text-transparent">
+        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="curtains-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+            {siteContent.curtains.eyebrow}
+          </p>
+        </div>
+        <div className="mt-2 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <h2 className="curtains-heading-reveal text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl">
+            {siteContent.curtains.headingRegular}
+          </h2>
+        </div>
+        <div className="overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="curtains-heading-reveal bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-1 font-serif text-3xl font-normal italic leading-[1.2] text-transparent sm:text-5xl">
             {siteContent.curtains.headingItalic}
-          </span>
-        </h2>
+          </p>
+        </div>
       </div>
 
       {/* 3 Equal Cards */}
@@ -60,7 +145,7 @@ export function CurtainsSection() {
           href={siteContent.curtains.spotlightCard.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)]"
+          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)]"
         >
           {/* Glowing Red Arc */}
           <div
@@ -97,7 +182,7 @@ export function CurtainsSection() {
         </a>
 
         {/* Card 2: Guestbook */}
-        <div className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)]">
+        <div className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)]">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-zinc-500">
               {siteContent.curtains.guestbookCard.eyebrow}
@@ -132,7 +217,7 @@ export function CurtainsSection() {
 
             <Link
               to={siteContent.curtains.guestbookCard.path}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-black px-4 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(249,115,22,0.28)] transition-all duration-200 hover:scale-[1.03] hover:border-amber-400/70"
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-black px-4 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(249,115,22,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] hover:border-amber-400/70"
             >
               <span>{siteContent.curtains.guestbookCard.buttonLabel}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -140,50 +225,71 @@ export function CurtainsSection() {
           </div>
         </div>
 
-        {/* Card 3: Last Played Music Card with Spinning Vinyl */}
-        <div className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 pb-0 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)]">
-          <div>
+        {/* Card 3: Last Played / Spotify Card with Spinning Vinyl */}
+        <a
+          href={track.songUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${track.isPlaying ? "Now Playing" : "Last Played"}: ${track.title} by ${track.artist} on Spotify`}
+          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 pb-0 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+        >
+          {/* Atmospheric Album Art Backdrop */}
+          <img
+            src={track.albumImageUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-35 transition-opacity duration-300 group-hover:opacity-45"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-black/90"
+          />
+
+          <div className="relative z-10">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-black">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1DB954] text-black">
                   <Disc3 className="h-3.5 w-3.5" />
                 </span>
-                <span>{siteContent.curtains.musicCard.heading}</span>
+                <span>
+                  {track.isPlaying
+                    ? siteContent.curtains.musicCard.nowPlayingHeading
+                    : siteContent.curtains.musicCard.heading}
+                </span>
               </div>
-              <span className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[9px] text-zinc-500">
-                PLACEHOLDER
-              </span>
+              <ArrowUpRight className="h-4 w-4 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Currently set to{" "}
-              <span className="font-semibold text-[var(--text-primary)]">
-                {siteContent.curtains.musicCard.trackTitle}
-              </span>{" "}
-              by{" "}
-              <span className="font-semibold text-[var(--text-primary)]">
-                {siteContent.curtains.musicCard.artist}
-              </span>{" "}
-              ({siteContent.curtains.musicCard.album}).
+            <p className="mt-3 text-xs leading-relaxed text-zinc-300">
+              {track.isPlaying ? "Currently listening to " : "I recently listened to "}
+              <span className="font-semibold text-white">{track.title}</span> by{" "}
+              <span className="font-semibold text-white">{track.artist}</span> from the
+              album <span className="font-semibold text-white">{track.album}</span>.
             </p>
           </div>
 
-          {/* Spinning Vinyl peeking behind album sleeve */}
-          <div className="relative mt-6 flex h-32 items-end justify-center">
+          {/* Spinning Vinyl peeking behind square 1:1 album poster */}
+          <div className="relative z-10 mt-5 flex h-40 items-end justify-center sm:h-44">
             {/* Vinyl Disc */}
-            <div className="animate-spin-slow absolute bottom-5 h-28 w-28 rounded-full border border-white/15 bg-[radial-gradient(circle,#27272a_0%,#09090b_48%,#18181b_72%,#050507_100%)] shadow-2xl">
-              <div className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-gradient-to-br from-rose-500 to-amber-500" />
-              <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#050507]" />
+            <div className="animate-spin-slow absolute bottom-10 h-32 w-32 rounded-full border border-white/15 bg-[radial-gradient(circle,#27272a_0%,#09090b_48%,#18181b_72%,#050507_100%)] shadow-2xl sm:bottom-12">
+              <div className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-gradient-to-br from-rose-500 to-amber-500" />
+              <div className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#050507]" />
             </div>
 
-            {/* Front Album Sleeve */}
-            <div className="relative z-10 flex h-20 w-40 items-center justify-center rounded-t-xl border border-b-0 border-white/15 bg-gradient-to-b from-zinc-900 to-[#070709] px-3 text-center shadow-[0_-10px_25px_rgba(0,0,0,0.8)]">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-                Album Art Slot
-              </span>
+            {/* Front Square Album Poster (full 1:1 uncropped) */}
+            <div className="relative z-10 h-32 w-32 overflow-hidden rounded-t-xl border border-b-0 border-white/20 bg-[#070709] shadow-[0_-10px_28px_rgba(0,0,0,0.9)] transition-transform duration-300 group-hover:-translate-y-0.5 sm:h-36 sm:w-36">
+              <img
+                src={track.albumImageUrl}
+                alt={`${track.title} — ${track.album}`}
+                width={144}
+                height={144}
+                loading="lazy"
+                className="h-full w-full object-contain"
+              />
             </div>
           </div>
-        </div>
+        </a>
       </div>
     </section>
   );

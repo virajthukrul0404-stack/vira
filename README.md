@@ -44,11 +44,27 @@ See [`MISSING.md`](MISSING.md) for the exact list of placeholder items and missi
    - **Avatar** (CTA & timeline knob): set `profile.avatarImage: "/images/avatar.jpg"`.
    - **Quick Glance Fan (3 portrait photos)**: replace `src: null` entries inside `quickGlance.photos` with `"/images/glance-1.jpg"`, etc., and set `isPlaceholder: false`.
    - **Project Mockups** (2 mobile + 1 desktop per project): update `mockups.desktop`, `mockups.mobilePrimary`, and `mockups.mobileSecondary` inside each entry in `projects`, and set `isPlaceholder: false`.
-   - **Testimonials & Last Played**: replace the `isPlaceholder: true` items in `testimonials.items` and `curtains.musicCard`.
+   - **Testimonials**: replace the `isPlaceholder: true` items in `testimonials.items`.
+   - **Last Played Song**: currently set to **Humraah** by **Sachet Tandon** (*Malang*) using `public/images/humraah.webp` as the default fallback.
 
 ---
 
-## 3. Deploy to Vercel
+## 3. Live Spotify Connectivity (Optional)
+
+The `"Last Played"` card automatically polls `/api/spotify` ([`api/spotify.ts`](api/spotify.ts)) when deployed on Vercel and falls back to **Humraah** whenever Spotify env vars are not set.
+
+To enable live **Now Playing / Recently Played** from your Spotify account:
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and add `http://127.0.0.1:3000/callback` (or any localhost redirect URI).
+2. Authorize your account once with scopes `user-read-currently-playing user-read-recently-played` to obtain a **Refresh Token**.
+3. Add these 3 Environment Variables in your Vercel Project Settings:
+   - `SPOTIFY_CLIENT_ID`
+   - `SPOTIFY_CLIENT_SECRET`
+   - `SPOTIFY_REFRESH_TOKEN`
+4. Redeploy — the card will automatically display your live Spotify track, artist, album art, and direct track link!
+
+---
+
+## 4. Deploy to Vercel
 
 This repo includes [`vercel.json`](vercel.json) with SPA rewrites (`/(.*) -> /index.html`) so direct navigation and refreshes on `/about`, `/projects`, `/links`, etc. work out of the box.
 

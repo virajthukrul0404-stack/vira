@@ -21,7 +21,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
       initial={{ opacity: 0, filter: "blur(8px)", y: 8 }}
-      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+      animate={{ opacity: 1, filter: "none", y: 0 }}
       exit={{ opacity: 0, filter: "blur(6px)", y: -6 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >

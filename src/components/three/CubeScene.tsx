@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSceneVisible } from "@/components/common/LazyInView";
 
 function SegmentedCube({ pointer }: { pointer: React.MutableRefObject<{ x: number; y: number }> }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -69,6 +70,7 @@ function SegmentedCube({ pointer }: { pointer: React.MutableRefObject<{ x: numbe
 
 export default function CubeScene() {
   const pointer = useRef({ x: 0, y: 0 });
+  const isVisible = useSceneVisible();
 
   return (
     <div
@@ -85,7 +87,10 @@ export default function CubeScene() {
       }}
     >
       <Canvas
-        dpr={[1, 1.75]}
+        className="h-full w-full"
+        style={{ width: "100%", height: "100%" }}
+        frameloop={isVisible ? "always" : "never"}
+        dpr={[1, 2]}
         camera={{ position: [0, 0, 4.1], fov: 36 }}
         gl={{ antialias: true, alpha: true }}
       >

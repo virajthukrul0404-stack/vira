@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+
+const SceneVisibilityContext = createContext<boolean>(true);
+
+export function useSceneVisible(): boolean {
+  return useContext(SceneVisibilityContext);
+}
 
 interface LazyInViewProps {
   children: React.ReactNode;
@@ -14,22 +20,25 @@ export function LazyInView({
   className = "",
 }: LazyInViewProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
     if (typeof IntersectionObserver === "undefined") {
-      setInView(true);
+      setHasMounted(true);
+      setIsVisible(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
+        const intersecting = Boolean(entries[0]?.isIntersecting);
+        setIsVisible(intersecting);
+        if (intersecting) {
+          setHasMounted(true);
         }
       },
       { rootMargin }
@@ -41,7 +50,9 @@ export function LazyInView({
 
   return (
     <div ref={ref} className={className}>
-      {inView ? children : fallback}
+      <SceneVisibilityContext.Provider value={isVisible}>
+        {hasMounted ? children : fallback}
+      </SceneVisibilityContext.Provider>
     </div>
   );
 }

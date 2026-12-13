@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface Clock24HourProps {
   timeZone: string;
@@ -22,19 +22,27 @@ function getZonedTimeParts(date: Date, timeZone: string) {
 const HOUR_LABELS = ["24", "02", "04", "06", "08", "10", "12", "14", "16", "18", "20", "22"];
 
 export function Clock24Hour({ timeZone }: Clock24HourProps) {
-  const [now, setNow] = useState(() => new Date());
+  const hourHandRef = useRef<SVGGElement>(null);
+  const minuteHandRef = useRef<SVGGElement>(null);
+  const secondHandRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const { hour, minute, second } = getZonedTimeParts(now, timeZone);
-
-  // 24 hours = 360deg -> 15deg per hour
-  const hourAngle = (hour + minute / 60) * 15;
-  const minuteAngle = (minute + second / 60) * 6;
-  const secondAngle = second * 6;
+    let raf = 0;
+    const tick = () => {
+      const date = new Date();
+      const { hour, minute, second } = getZonedTimeParts(date, timeZone);
+      const ms = date.getMilliseconds();
+      const s = second + ms / 1000;
+      const m = minute + s / 60;
+      const h = hour + m / 60;
+      hourHandRef.current?.setAttribute("transform", `rotate(${h * 15} 120 120)`);
+      minuteHandRef.current?.setAttribute("transform", `rotate(${m * 6} 120 120)`);
+      secondHandRef.current?.setAttribute("transform", `rotate(${s * 6} 120 120)`);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [timeZone]);
 
   return (
     <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#060608] p-2 shadow-[0_0_50px_rgba(0,0,0,0.85)] sm:h-64 sm:w-64">
@@ -85,7 +93,7 @@ export function Clock24Hour({ timeZone }: Clock24HourProps) {
           })}
 
           {/* Hour Hand (24h scale) */}
-          <g transform={`rotate(${hourAngle} 120 120)`}>
+          <g ref={hourHandRef} transform="rotate(0 120 120)">
             <line
               x1="120"
               y1="126"
@@ -98,7 +106,7 @@ export function Clock24Hour({ timeZone }: Clock24HourProps) {
           </g>
 
           {/* Minute Hand */}
-          <g transform={`rotate(${minuteAngle} 120 120)`}>
+          <g ref={minuteHandRef} transform="rotate(0 120 120)">
             <line
               x1="120"
               y1="128"
@@ -111,7 +119,7 @@ export function Clock24Hour({ timeZone }: Clock24HourProps) {
           </g>
 
           {/* Second Hand */}
-          <g transform={`rotate(${secondAngle} 120 120)`}>
+          <g ref={secondHandRef} transform="rotate(0 120 120)">
             <line
               x1="120"
               y1="138"

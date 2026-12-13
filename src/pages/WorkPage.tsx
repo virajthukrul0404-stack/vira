@@ -15,20 +15,30 @@ export function WorkPage() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (reducedMotion) return;
-
+      const slow = reducedMotion ? 2 : 1;
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
       tl.fromTo(
         ".work-hero-title",
         { yPercent: 100, opacity: 0.35, color: "#71717a" },
-        { yPercent: 0, opacity: 1, color: "var(--text-primary)", duration: 1.15 }
-      )
-        .fromTo(
-          ".work-hero-sub",
-          { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.1 },
-          "-=0.7"
-        );
+        {
+          yPercent: 0,
+          opacity: 1,
+          color: "var(--text-primary)",
+          duration: 1.15 * slow,
+          clearProps: "transform",
+        }
+      ).fromTo(
+        ".work-hero-sub",
+        { yPercent: 100, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.85 * slow,
+          stagger: 0.1 * slow,
+          clearProps: "transform",
+        },
+        `-=${0.7 * slow}`
+      );
     }, pageRef);
 
     return () => ctx.revert();
@@ -44,19 +54,19 @@ export function WorkPage() {
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.045),transparent_55%)]"
           />
 
-          <div className="overflow-hidden">
-            <h1 className="work-hero-title font-display text-[clamp(3.2rem,13.5vw,11.5rem)] font-black uppercase leading-[0.88] tracking-[-0.04em] text-[var(--text-primary)]">
+          <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+            <h1 className="work-hero-title font-display text-[clamp(3.2rem,13.5vw,11.5rem)] font-black uppercase leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)]">
               {siteContent.workPage.heroTitle}
             </h1>
           </div>
 
-          <div className="mt-6 overflow-hidden">
-            <p className="work-hero-sub text-[10px] font-medium uppercase tracking-[0.42em] text-zinc-500 dark:text-zinc-400 sm:text-xs">
+          <div className="mt-6 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+            <p className="work-hero-sub text-[10px] font-medium uppercase leading-[1.3] tracking-[0.42em] text-zinc-500 dark:text-zinc-400 sm:text-xs">
               {siteContent.workPage.heroCaps}
             </p>
           </div>
-          <div className="mt-1.5 overflow-hidden px-2">
-            <p className="work-hero-sub font-serif text-3xl italic text-[var(--text-primary)] sm:text-5xl">
+          <div className="mt-1.5 overflow-hidden px-3 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+            <p className="work-hero-sub font-serif text-3xl italic leading-[1.2] text-[var(--text-primary)] sm:text-5xl">
               {siteContent.workPage.heroItalic}
             </p>
           </div>

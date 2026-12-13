@@ -25,19 +25,40 @@ export function SkillsSection() {
       if (reducedMotion) return;
 
       gsap.fromTo(
+        ".skills-heading-reveal",
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.12,
+          ease: "power4.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: ".skills-heading-wrap",
+            start: "top 80%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         ".skill-chip",
-        { opacity: 0, y: 18, filter: "blur(4px)" },
+        { opacity: 0, y: 40, filter: "blur(6px)" },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
-          duration: 0.6,
-          stagger: 0.035,
+          filter: "none",
+          duration: 0.75,
+          stagger: 0.04,
           ease: "power3.out",
+          clearProps: "transform,filter",
           scrollTrigger: {
             trigger: ".skills-grid",
-            start: "top 85%",
+            start: "top 80%",
             once: true,
+            invalidateOnRefresh: true,
           },
         }
       );
@@ -69,16 +90,20 @@ export function SkillsSection() {
       </div>
 
       {/* Overlapping Header */}
-      <div className="-mt-12 relative z-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400">
-          {siteContent.skills.eyebrow}
-        </p>
-        <h2 className="mt-2 text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl md:text-6xl">
-          {siteContent.skills.headingRegular}{" "}
-          <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text font-serif font-normal italic text-transparent drop-shadow-[0_0_24px_rgba(236,72,153,0.35)]">
-            {siteContent.skills.headingItalic}
-          </span>
-        </h2>
+      <div className="skills-heading-wrap -mt-12 relative z-10">
+        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="skills-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.3em] text-zinc-500 dark:text-zinc-400">
+            {siteContent.skills.eyebrow}
+          </p>
+        </div>
+        <div className="mt-2 overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <h2 className="skills-heading-reveal text-4xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl md:text-6xl">
+            {siteContent.skills.headingRegular}{" "}
+            <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-1.5 font-serif font-normal italic text-transparent drop-shadow-[0_0_24px_rgba(236,72,153,0.35)]">
+              {siteContent.skills.headingItalic}
+            </span>
+          </h2>
+        </div>
       </div>
 
       {/* Three Centered Rows of Skill Chips */}
@@ -88,7 +113,7 @@ export function SkillsSection() {
             {row.map((skill) => (
               <div
                 key={skill.name}
-                className="skill-chip flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-hover)] sm:text-[13px]"
+                className="skill-chip flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] shadow-sm transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.04] hover:border-[var(--border-hover)] hover:shadow-[0_0_18px_rgba(255,255,255,0.06)] sm:text-[13px]"
               >
                 <span
                   className="h-2 w-2 rounded-full"

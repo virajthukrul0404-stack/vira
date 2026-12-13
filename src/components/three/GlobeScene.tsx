@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSceneVisible } from "@/components/common/LazyInView";
 
 interface GlobeSceneProps {
   coordinates: [number, number];
@@ -93,9 +94,10 @@ function DottedGlobe({
   useFrame((state) => {
     if (!groupRef.current) return;
     const lerpSpeed = reducedMotion ? 1 : 0.05;
+    const idleY = reducedMotion ? 0 : state.clock.elapsedTime * 0.18;
     groupRef.current.rotation.y = THREE.MathUtils.lerp(
       groupRef.current.rotation.y,
-      targetRotation.y + pointer.current.x * 0.28,
+      targetRotation.y + idleY + pointer.current.x * 0.28,
       lerpSpeed
     );
     groupRef.current.rotation.x = THREE.MathUtils.lerp(
@@ -182,6 +184,7 @@ export default function GlobeScene({
   activeFlag,
 }: GlobeSceneProps) {
   const pointer = useRef({ x: 0, y: 0 });
+  const isVisible = useSceneVisible();
 
   return (
     <div
@@ -204,7 +207,10 @@ export default function GlobeScene({
       </div>
 
       <Canvas
-        dpr={[1, 1.75]}
+        className="h-full w-full"
+        style={{ width: "100%", height: "100%" }}
+        frameloop={isVisible ? "always" : "never"}
+        dpr={[1, 2]}
         camera={{ position: [0, 0, 3.8], fov: 38 }}
         gl={{ antialias: true, alpha: true }}
       >

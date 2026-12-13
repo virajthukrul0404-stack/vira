@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "@/hooks/useLenis";
 import { SideStrips } from "./SideStrips";
 import { Navbar } from "./Navbar";
@@ -28,7 +29,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = routeTitles[location.pathname] ?? "Viraj Thukrul";
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const timerId = window.setTimeout(() => ScrollTrigger.refresh(), 420);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad);
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

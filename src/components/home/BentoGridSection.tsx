@@ -68,8 +68,9 @@ export function BentoGridSection() {
             stagger: 0.06,
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 82%",
+              start: "top 80%",
               once: true,
+              invalidateOnRefresh: true,
             },
           }
         );
@@ -82,14 +83,16 @@ export function BentoGridSection() {
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
+          filter: "none",
           duration: 0.85,
           stagger: 0.08,
           ease: "power3.out",
+          clearProps: "transform,filter",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 82%",
+            start: "top 80%",
             once: true,
+            invalidateOnRefresh: true,
           },
         }
       );
@@ -131,11 +134,11 @@ export function BentoGridSection() {
         {/* ROW 1 */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Card 1: Profile + 3D Cube */}
-          <div className="bento-card group relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] dark:from-[#0e0e11] dark:to-[#070709] lg:col-span-3">
+          <div className="bento-card group relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] dark:from-[#0e0e11] dark:to-[#070709] lg:col-span-3">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-[1.7rem]">
+              <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-[1.7rem]">
                 {siteContent.bento.profileCard.firstName}{" "}
-                <span className="font-serif font-normal italic text-zinc-500">
+                <span className="pr-1 font-serif font-normal italic text-zinc-500">
                   {siteContent.bento.profileCard.lastName}
                 </span>
               </h2>
@@ -178,7 +181,7 @@ export function BentoGridSection() {
                     target={item.href.startsWith("http") ? "_blank" : undefined}
                     rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                     aria-label={item.label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-zinc-500 transition-all duration-200 hover:scale-110 hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-zinc-500 transition-all duration-200 hover:scale-110 hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-white dark:focus-visible:ring-white/50"
                   >
                     <Icon className="h-4 w-4" />
                   </a>
@@ -188,7 +191,7 @@ export function BentoGridSection() {
           </div>
 
           {/* Card 2: Center Philosophy + Clock Notch Space */}
-          <div className="bento-card relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] dark:from-[#0e0e11] dark:to-[#070709] sm:p-7 lg:col-span-6 lg:pb-32">
+          <div className="bento-card relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] dark:from-[#0e0e11] dark:to-[#070709] sm:p-7 lg:col-span-6 lg:pb-40">
             {/* Top Meta Row */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
@@ -203,9 +206,9 @@ export function BentoGridSection() {
             {/* Main Split Content */}
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-12">
               <div className="sm:col-span-6">
-                <h2 className="text-3xl font-bold leading-[1.08] tracking-tight text-[var(--text-primary)] sm:text-[2.15rem]">
+                <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-[2.15rem]">
                   {siteContent.bento.centerCard.headingRegular}
-                  <span className="block font-serif font-normal italic text-zinc-500">
+                  <span className="block pr-1 font-serif font-normal italic leading-[1.18] text-zinc-500">
                     {siteContent.bento.centerCard.headingItalic}
                   </span>
                 </h2>
@@ -222,8 +225,9 @@ export function BentoGridSection() {
                       <button
                         key={chip.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => setActivePhilosophyId(chip.id)}
-                        className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all duration-200 ${
+                        className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
                           active
                             ? "border-purple-500/60 bg-purple-500/15 text-[var(--text-primary)] shadow-[0_0_16px_rgba(168,85,247,0.2)] dark:text-white"
                             : "border-[var(--border-subtle)] bg-black/[0.03] text-zinc-500 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:text-white"
@@ -240,7 +244,7 @@ export function BentoGridSection() {
                     <motion.div
                       key={activePhilosophy.id}
                       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(4px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "none" }}
                       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(4px)" }}
                       transition={{ duration: 0.22 }}
                     >
@@ -260,7 +264,7 @@ export function BentoGridSection() {
           </div>
 
           {/* Card 3: Availability + Copy Email + 3D Button */}
-          <div className="bento-card relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] dark:from-[#0e0e11] dark:to-[#070709] lg:col-span-3">
+          <div className="bento-card relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] dark:from-[#0e0e11] dark:to-[#070709] lg:col-span-3">
             {/* Top Status Row */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04]">
@@ -277,7 +281,7 @@ export function BentoGridSection() {
               <h2 className="text-xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-2xl">
                 {siteContent.bento.connectCard.headingRegular}
               </h2>
-              <p className="font-serif text-2xl italic leading-tight text-zinc-500 sm:text-3xl">
+              <p className="pr-1 font-serif text-2xl italic leading-[1.2] text-zinc-500 sm:text-3xl">
                 {siteContent.bento.connectCard.headingItalic}
               </p>
             </div>
@@ -287,7 +291,8 @@ export function BentoGridSection() {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="group/copy flex w-full flex-col items-start text-left focus-visible:outline-none"
+                aria-label={`Copy email address ${siteContent.profile.email}`}
+                className="group/copy flex w-full flex-col items-start rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <span className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)] transition-colors group-hover/copy:text-emerald-400">
                   {copiedEmail ? (
@@ -309,7 +314,7 @@ export function BentoGridSection() {
             <div className="pt-4">
               <Link
                 to={siteContent.bento.connectCard.buttonPath}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_4px_0_#3f3f46] transition-all duration-150 hover:bg-zinc-800 active:translate-y-[3px] active:shadow-[0_1px_0_#3f3f46] dark:bg-white dark:text-black dark:shadow-[0_4px_0_#a1a1aa] dark:hover:bg-zinc-100 dark:active:shadow-[0_1px_0_#a1a1aa]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_4px_0_#3f3f46] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02] hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 active:translate-y-[3px] active:scale-[0.99] active:shadow-[0_1px_0_#3f3f46] dark:bg-white dark:text-black dark:shadow-[0_4px_0_#a1a1aa] dark:hover:bg-zinc-100 dark:focus-visible:ring-white/60 dark:active:shadow-[0_1px_0_#a1a1aa]"
               >
                 <span>{siteContent.bento.connectCard.buttonLabel}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -328,8 +333,8 @@ export function BentoGridSection() {
         {/* ROW 2 */}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Card 4: Dotted Three.js Globe + Timezones */}
-          <div className="bento-card relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] dark:from-[#0e0e11] dark:to-[#070709] sm:p-7 lg:col-span-6">
-            <div>
+          <div className="bento-card relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] dark:from-[#0e0e11] dark:to-[#070709] sm:p-7 lg:col-span-6">
+            <div className="lg:pr-28">
               <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
                 {siteContent.bento.globeCard.eyebrow}
               </p>
@@ -368,8 +373,9 @@ export function BentoGridSection() {
                       <button
                         key={tz.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => setSelectedTimezone(tz)}
-                        className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-200 ${
+                        className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/50 ${
                           active
                             ? "border-transparent bg-zinc-900 text-white shadow-md dark:bg-white dark:text-black"
                             : "border-[var(--border-subtle)] bg-black/[0.03] text-zinc-600 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-white"
@@ -396,12 +402,12 @@ export function BentoGridSection() {
           </div>
 
           {/* Card 5: Built Clario + Three Tilted Phone Mockups */}
-          <div className="bento-card group relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 pb-0 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] dark:from-[#0e0e11] dark:to-[#070709] sm:p-7 sm:pb-0 lg:col-span-6">
+          <div className="bento-card group relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-gradient-to-b from-zinc-100 to-white p-6 pb-0 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.015] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)] dark:from-[#0e0e11] dark:to-[#070709] sm:p-7 sm:pb-0 lg:col-span-6">
             {/* Top-right heading */}
-            <div className="flex flex-col items-end text-right lg:pl-24">
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <div className="flex flex-col items-end text-right lg:pl-28">
+              <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 {siteContent.bento.ventureCard.headingRegular}{" "}
-                <span className="bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text font-serif text-3xl font-normal italic text-transparent sm:text-4xl">
+                <span className="bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-1 font-serif text-3xl font-normal italic text-transparent sm:text-4xl">
                   {siteContent.bento.ventureCard.headingItalic}
                 </span>
               </h2>
@@ -419,7 +425,7 @@ export function BentoGridSection() {
               className="relative mt-6 flex h-56 items-end justify-center gap-3 px-2 pt-4 sm:h-64"
             >
               {/* Left Phone */}
-              <div className="relative h-52 w-36 -rotate-6 translate-y-4 overflow-hidden rounded-t-[24px] border border-white/15 bg-[#09090b] p-3 shadow-2xl transition-transform duration-300 group-hover:-rotate-3 group-hover:translate-y-2 sm:w-40">
+              <div className="relative h-52 w-28 -rotate-6 translate-y-4 overflow-hidden rounded-t-[22px] border border-white/15 bg-[#09090b] p-2.5 shadow-2xl transition-transform duration-300 group-hover:-rotate-3 group-hover:translate-y-2 sm:w-40 sm:rounded-t-[24px] sm:p-3">
                 <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-white/15" />
                 <div className="flex items-center justify-between text-[9px] text-zinc-400">
                   <span className="font-semibold text-white">Clario</span>
@@ -443,7 +449,7 @@ export function BentoGridSection() {
               </div>
 
               {/* Center Featured Phone */}
-              <div className="relative z-10 h-60 w-40 overflow-hidden rounded-t-[26px] border border-white/20 bg-[#0b0b0e] p-3.5 shadow-[0_-10px_40px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:-translate-y-2 sm:w-44">
+              <div className="relative z-10 h-60 w-36 overflow-hidden rounded-t-[24px] border border-white/20 bg-[#0b0b0e] p-3 shadow-[0_-10px_40px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:-translate-y-2 sm:w-44 sm:rounded-t-[26px] sm:p-3.5">
                 <div className="mx-auto mb-3 h-2 w-12 rounded-full bg-black ring-1 ring-white/15" />
                 <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-rose-400">
                   FIXFORWARD TOP 5
@@ -463,7 +469,7 @@ export function BentoGridSection() {
               </div>
 
               {/* Right Phone */}
-              <div className="relative h-52 w-36 rotate-6 translate-y-4 overflow-hidden rounded-t-[24px] border border-white/15 bg-[#09090b] p-3 shadow-2xl transition-transform duration-300 group-hover:rotate-3 group-hover:translate-y-2 sm:w-40">
+              <div className="relative h-52 w-28 rotate-6 translate-y-4 overflow-hidden rounded-t-[22px] border border-white/15 bg-[#09090b] p-2.5 shadow-2xl transition-transform duration-300 group-hover:rotate-3 group-hover:translate-y-2 sm:w-40 sm:rounded-t-[24px] sm:p-3">
                 <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-white/15" />
                 <div className="flex items-center gap-1 text-[9px] font-semibold text-white">
                   <Sparkles className="h-3 w-3 text-amber-400" />

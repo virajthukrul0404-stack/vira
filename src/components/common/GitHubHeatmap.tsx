@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Github } from "lucide-react";
 import { siteContent } from "@/data/content";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ContributionDay {
   date: string;
@@ -42,6 +47,8 @@ const LEVEL_CLASSES: Record<number, string> = {
 };
 
 export function GitHubHeatmap() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
   const [days, setDays] = useState<ContributionDay[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [isFallback, setIsFallback] = useState<boolean>(false);
@@ -86,6 +93,52 @@ export function GitHubHeatmap() {
     };
   }, []);
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (reducedMotion) return;
+
+      gsap.fromTo(
+        ".heatmap-heading-reveal",
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.12,
+          ease: "power4.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        ".heatmap-card-reveal",
+        { opacity: 0, y: 40, filter: "blur(8px)" },
+        {
+          opacity: 1,
+          y: 0,
+          filter: "none",
+          duration: 0.85,
+          ease: "power3.out",
+          clearProps: "transform,filter",
+          scrollTrigger: {
+            trigger: ".heatmap-card-reveal",
+            start: "top 80%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
   const weeks = useMemo(() => {
     const cols: ContributionDay[][] = [];
     for (let i = 0; i < days.length; i += 7) {
@@ -113,20 +166,26 @@ export function GitHubHeatmap() {
   }, [weeks]);
 
   return (
-    <section className="relative py-16 sm:py-24">
+    <section ref={sectionRef} className="relative py-16 sm:py-24">
       <div className="text-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">
-          {siteContent.aboutPage.githubSection.eyebrow}
-        </p>
-        <h2 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-5xl">
-          {siteContent.aboutPage.githubSection.headingRegular}
-          <span className="block bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text font-serif font-normal italic text-transparent">
+        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="heatmap-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+            {siteContent.aboutPage.githubSection.eyebrow}
+          </p>
+        </div>
+        <div className="mt-2 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <h2 className="heatmap-heading-reveal text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl">
+            {siteContent.aboutPage.githubSection.headingRegular}
+          </h2>
+        </div>
+        <div className="overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="heatmap-heading-reveal bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-1 font-serif text-3xl font-normal italic leading-[1.2] text-transparent sm:text-5xl">
             {siteContent.aboutPage.githubSection.headingItalic}
-          </span>
-        </h2>
+          </p>
+        </div>
       </div>
 
-      <div className="mx-auto mt-12 max-w-4xl">
+      <div className="heatmap-card-reveal mx-auto mt-12 max-w-4xl">
         {/* Top Meta */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <a
@@ -199,7 +258,20 @@ export function GitHubHeatmap() {
                           });
                         }}
                         onMouseLeave={() => setHovered(null)}
-                        className={`h-[11px] w-[11px] rounded-[2.5px] transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-white/60 sm:h-[12px] sm:w-[12px] ${
+                        onFocus={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const parentRect =
+                            e.currentTarget
+                              .closest(".relative")
+                              ?.getBoundingClientRect() ?? rect;
+                          setHovered({
+                            day,
+                            x: rect.left - parentRect.left + rect.width / 2,
+                            y: rect.top - parentRect.top,
+                          });
+                        }}
+                        onBlur={() => setHovered(null)}
+                        className={`h-[11px] w-[11px] rounded-[2.5px] transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:h-[12px] sm:w-[12px] ${
                           LEVEL_CLASSES[day.level]
                         }`}
                       />

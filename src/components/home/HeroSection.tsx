@@ -11,21 +11,19 @@ export function HeroSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (reducedMotion) {
-        gsap.fromTo(
-          ".hero-fade",
-          { opacity: 0 },
-          { opacity: 1, duration: 0.45, stagger: 0.08, ease: "power2.out" }
-        );
-        return;
-      }
-
+      const slow = reducedMotion ? 2 : 1;
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
       tl.fromTo(
         ".hero-badge",
-        { opacity: 0, y: -14, filter: "blur(6px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7 }
+        { opacity: 0, y: reducedMotion ? 0 : -14, filter: "blur(6px)" },
+        {
+          opacity: 1,
+          y: 0,
+          filter: "none",
+          duration: 0.7 * slow,
+          clearProps: "transform,filter",
+        }
       )
         .fromTo(
           ".hero-char",
@@ -33,28 +31,41 @@ export function HeroSection() {
           {
             yPercent: 0,
             opacity: 1,
-            duration: 1.1,
-            stagger: 0.055,
+            duration: 1.1 * slow,
+            stagger: 0.055 * slow,
+            clearProps: "transform",
           },
-          "-=0.45"
+          `-=${0.4 * slow}`
         )
         .fromTo(
           ".hero-sub-caps",
           { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.9 },
-          "-=0.7"
+          { yPercent: 0, opacity: 1, duration: 1.0 * slow, clearProps: "transform" },
+          `-=${0.65 * slow}`
         )
         .fromTo(
           ".hero-sub-italic",
           { yPercent: 105, opacity: 0, filter: "blur(4px)" },
-          { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.0 },
-          "-=0.72"
+          {
+            yPercent: 0,
+            opacity: 1,
+            filter: "none",
+            duration: 1.05 * slow,
+            clearProps: "transform,filter",
+          },
+          `-=${0.68 * slow}`
         )
         .fromTo(
           ".hero-corner",
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.75, stagger: 0.1 },
-          "-=0.65"
+          { opacity: 0, y: reducedMotion ? 0 : 14 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75 * slow,
+            stagger: 0.1 * slow,
+            clearProps: "transform",
+          },
+          `-=${0.6 * slow}`
         );
     }, containerRef);
 
@@ -77,7 +88,7 @@ export function HeroSection() {
       {/* Top Gradient-Border Pill Badge */}
       <Link
         to={siteContent.hero.badge.href}
-        className="hero-badge hero-fade group mb-8 inline-block transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:mb-10"
+        className="hero-badge hero-fade group mb-8 inline-block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:mb-10"
       >
         <span className="animated-gradient-border block shadow-[0_0_24px_rgba(236,72,153,0.12)]">
           <span className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-medium text-zinc-800 dark:bg-[#09090b] dark:text-zinc-200">
@@ -91,10 +102,13 @@ export function HeroSection() {
       {/* Giant Name Headline */}
       <h1
         aria-label={siteContent.hero.headline}
-        className="select-none text-center font-display text-[clamp(4.6rem,18vw,16.5rem)] font-black uppercase leading-[0.86] tracking-[-0.045em] text-[var(--text-primary)]"
+        className="select-none text-center font-display text-[clamp(4.6rem,18vw,16.5rem)] font-black uppercase leading-[1.05] tracking-[-0.045em] text-[var(--text-primary)]"
       >
         {letters.map((char, index) => (
-          <span key={`${char}-${index}`} className="inline-block overflow-hidden py-1">
+          <span
+            key={`${char}-${index}`}
+            className="inline-block overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]"
+          >
             <span className="hero-char hero-fade inline-block will-change-transform">
               {char}
             </span>
@@ -104,13 +118,13 @@ export function HeroSection() {
 
       {/* Wide-Spaced Grey Caps + Italic Serif Tagline */}
       <div className="mt-6 flex flex-col items-center text-center sm:mt-8">
-        <div className="overflow-hidden">
-          <p className="hero-sub-caps hero-fade text-[10px] font-medium uppercase tracking-[0.38em] text-zinc-500 dark:text-zinc-400 sm:text-xs sm:tracking-[0.44em]">
+        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="hero-sub-caps hero-fade text-[10px] font-medium uppercase leading-[1.3] tracking-[0.38em] text-zinc-500 dark:text-zinc-400 sm:text-xs sm:tracking-[0.44em]">
             {siteContent.hero.subtitleCaps}
           </p>
         </div>
-        <div className="mt-1.5 overflow-hidden px-2">
-          <p className="hero-sub-italic hero-fade font-serif text-3xl italic tracking-tight text-[var(--text-primary)] sm:text-5xl md:text-[3.5rem] md:leading-[1.12]">
+        <div className="mt-1.5 overflow-hidden px-3 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
+          <p className="hero-sub-italic hero-fade font-serif text-3xl italic leading-[1.2] tracking-tight text-[var(--text-primary)] sm:text-5xl md:text-[3.5rem]">
             {siteContent.hero.subtitleItalic}
           </p>
         </div>

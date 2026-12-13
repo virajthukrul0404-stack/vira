@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSceneVisible } from "@/components/common/LazyInView";
 
 function WobbleRing({
   pointer,
@@ -44,7 +45,8 @@ function WobbleRing({
 
   useFrame((state) => {
     if (!meshRef.current) return;
-    const t = reducedMotion ? 0 : state.clock.elapsedTime;
+    if (reducedMotion) return;
+    const t = state.clock.elapsedTime;
     const posAttr = geometry.attributes.position;
     const arr = posAttr.array as Float32Array;
 
@@ -66,19 +68,17 @@ function WobbleRing({
     posAttr.needsUpdate = true;
     geometry.computeVertexNormals();
 
-    if (!reducedMotion) {
-      meshRef.current.rotation.z += 0.004;
-      meshRef.current.rotation.x = THREE.MathUtils.lerp(
-        meshRef.current.rotation.x,
-        pointer.current.y * 0.35,
-        0.06
-      );
-      meshRef.current.rotation.y = THREE.MathUtils.lerp(
-        meshRef.current.rotation.y,
-        pointer.current.x * 0.35,
-        0.06
-      );
-    }
+    meshRef.current.rotation.z += 0.004;
+    meshRef.current.rotation.x = THREE.MathUtils.lerp(
+      meshRef.current.rotation.x,
+      pointer.current.y * 0.35,
+      0.06
+    );
+    meshRef.current.rotation.y = THREE.MathUtils.lerp(
+      meshRef.current.rotation.y,
+      pointer.current.x * 0.35,
+      0.06
+    );
   });
 
   return (
@@ -96,6 +96,7 @@ function WobbleRing({
 
 export default function RingOrbScene() {
   const pointer = useRef({ x: 0, y: 0 });
+  const isVisible = useSceneVisible();
 
   return (
     <div
@@ -116,7 +117,10 @@ export default function RingOrbScene() {
         className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.38)_0%,rgba(56,189,248,0.18)_45%,transparent_70%)] blur-xl"
       />
       <Canvas
-        dpr={[1, 1.75]}
+        className="h-full w-full"
+        style={{ width: "100%", height: "100%" }}
+        frameloop={isVisible ? "always" : "never"}
+        dpr={[1, 2]}
         camera={{ position: [0, 0, 3.6], fov: 42 }}
         gl={{ antialias: true, alpha: true }}
       >

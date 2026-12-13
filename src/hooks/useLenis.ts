@@ -22,6 +22,7 @@ export function useLenis() {
     });
 
     lenisRef.current = lenis;
+    (window as Window & { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => {
@@ -31,8 +32,14 @@ export function useLenis() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const refresh = () => ScrollTrigger.refresh();
+    requestAnimationFrame(refresh);
+    void document.fonts?.ready.then(refresh);
+
     return () => {
       gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500);
+      delete (window as Window & { __lenis?: Lenis }).__lenis;
       lenis.destroy();
       lenisRef.current = null;
     };

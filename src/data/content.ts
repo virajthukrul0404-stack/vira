@@ -397,7 +397,7 @@ export const siteContent = {
         "Render",
       ],
       repoUrl: "https://github.com/virajthukrul0404-stack/college-complaint-system",
-      liveUrl: null, // Deployed on Render per resume; exact URL needed in MISSING.md
+      liveUrl: "https://college-complaint-system-uf8j.onrender.com/",
       accentColor: "#B91C1C",
       backdropGradient: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)",
       mockups: {
@@ -483,44 +483,7 @@ export const siteContent = {
   testimonials: {
     headingRegular: "The Voices",
     headingItalic: "Behind",
-    items: [
-      {
-        id: "placeholder-1",
-        name: "PLACEHOLDER · Collaborator",
-        role: "TEAMMATE / PEER ENGINEER (PLACEHOLDER)",
-        quote:
-          "\"[PLACEHOLDER QUOTE] Replace with real collaborator feedback on Viraj's full-stack and WebRTC engineering work.\"",
-        avatarUrl: null,
-        isPlaceholder: true,
-      },
-      {
-        id: "placeholder-2",
-        name: "PLACEHOLDER · Mentor",
-        role: "HACKATHON MENTOR (PLACEHOLDER)",
-        quote:
-          "\"[PLACEHOLDER QUOTE] Replace with real mentor feedback from FixForward 2026 or Ratan Tata Innovation Hub.\"",
-        avatarUrl: null,
-        isPlaceholder: true,
-      },
-      {
-        id: "placeholder-3",
-        name: "PLACEHOLDER · Reviewer",
-        role: "PROJECT REVIEWER (PLACEHOLDER)",
-        quote:
-          "\"[PLACEHOLDER QUOTE] Replace with real feedback on LegalEase AI or Campus Complaint System.\"",
-        avatarUrl: null,
-        isPlaceholder: true,
-      },
-      {
-        id: "placeholder-4",
-        name: "PLACEHOLDER · Peer",
-        role: "COMPUTER ENGINEERING PEER (PLACEHOLDER)",
-        quote:
-          "\"[PLACEHOLDER QUOTE] Replace with genuine testimonial from a teammate or classmate.\"",
-        avatarUrl: null,
-        isPlaceholder: true,
-      },
-    ] satisfies TestimonialItem[],
+    subtitleItalic: "coming soon.",
   },
 
   curtains: {
@@ -546,11 +509,13 @@ export const siteContent = {
     },
     musicCard: {
       heading: "Last Played",
-      trackTitle: "Placeholder Track",
-      artist: "Placeholder Artist",
-      album: "Update in content.ts",
-      coverImage: null as string | null,
-      isPlaceholder: true,
+      nowPlayingHeading: "Now Playing",
+      trackTitle: "Humraah",
+      artist: "Sachet Tandon",
+      album: "Malang",
+      coverImage: "/images/humraah.webp",
+      spotifyUrl: "https://open.spotify.com/search/Humraah%20Sachet%20Tandon%20Malang",
+      isPlaceholder: false,
     },
   },
 
@@ -638,28 +603,6 @@ export const siteContent = {
     heroTitle: "BLOGS",
     heroCaps: "THOUGHTS & ENGINEERING NOTES",
     heroItalic: "coming soon.",
-    posts: [
-      {
-        slug: "building-clario-webrtc",
-        title: "[PLACEHOLDER] Engineering Low-Latency Video Rooms with WebRTC & TURN",
-        date: "2026",
-        readTime: "Draft",
-        excerpt:
-          "Placeholder engineering note — replace with your own write-up on building Clario for FixForward 2026.",
-        tags: ["WebRTC", "Socket.io", "Prisma"],
-        isPlaceholder: true,
-      },
-      {
-        slug: "legalease-ai-compliance",
-        title: "[PLACEHOLDER] Turning Startup Ideas into Compliance Reports with FastAPI",
-        date: "2026",
-        readTime: "Draft",
-        excerpt:
-          "Placeholder engineering note — replace with your own article on LegalEase AI.",
-        tags: ["React", "FastAPI", "AI"],
-        isPlaceholder: true,
-      },
-    ] satisfies BlogPostPreview[],
   },
 
   usesPage: {

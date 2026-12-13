@@ -15,10 +15,20 @@ export function ScrollHandle() {
   }, []);
 
   const handleClick = () => {
+    const lenis = (window as Window & { __lenis?: { scrollTo: (t: number) => void } }).__lenis;
     if (atBottom) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (lenis) {
+        lenis.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } else {
-      window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" });
+      const target = window.scrollY + window.innerHeight * 0.85;
+      if (lenis) {
+        lenis.scrollTo(target);
+      } else {
+        window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" });
+      }
     }
   };
 

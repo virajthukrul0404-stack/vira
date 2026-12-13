@@ -20,7 +20,7 @@ export function Footer() {
           <div className="lg:col-span-4">
             <Link
               to="/"
-              className="inline-block font-script text-4xl text-[var(--text-primary)] transition-opacity hover:opacity-80 sm:text-5xl"
+              className="inline-block py-1 font-script text-4xl leading-[1.25] text-[var(--text-primary)] transition-opacity hover:opacity-80 sm:text-5xl"
             >
               {siteContent.footer.signature}
             </Link>
@@ -87,7 +87,7 @@ export function Footer() {
                 target={social.href.startsWith("http") ? "_blank" : undefined}
                 rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 aria-label={social.label}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-zinc-500 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-zinc-500 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.04] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
               >
                 <Icon className="h-3.5 w-3.5" />
               </a>

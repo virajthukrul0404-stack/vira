@@ -41,11 +41,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const reducedMotion = useReducedMotion();
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
       setQuery("");
+      setActiveIndex(0);
       setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [open]);
@@ -226,6 +228,28 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }))
     .filter((g) => g.entries.length > 0);
 
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open || filtered.length === 0) return;
+    const onArrowKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % filtered.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      } else if (e.key === "Enter" && document.activeElement === inputRef.current) {
+        e.preventDefault();
+        filtered[activeIndex]?.action();
+      }
+    };
+    window.addEventListener("keydown", onArrowKey);
+    return () => window.removeEventListener("keydown", onArrowKey);
+  }, [open, filtered, activeIndex]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -279,12 +303,21 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     </div>
                     {entries.map((item) => {
                       const Icon = item.icon;
+                      const isActive = filtered[activeIndex]?.id === item.id;
                       return (
                         <button
                           key={item.id}
                           type="button"
                           onClick={item.action}
-                          className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-black/5 dark:hover:bg-white/[0.07] focus-visible:bg-black/5 dark:focus-visible:bg-white/[0.07] focus-visible:outline-none"
+                          onMouseEnter={() => {
+                            const idx = filtered.findIndex((f) => f.id === item.id);
+                            if (idx >= 0) setActiveIndex(idx);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-white/50 ${
+                            isActive
+                              ? "bg-black/5 dark:bg-white/[0.08]"
+                              : "hover:bg-black/5 dark:hover:bg-white/[0.07]"
+                          }`}
                         >
                           <span className="flex items-center gap-3 text-[var(--text-primary)]">
                             <Icon className="h-4 w-4 text-zinc-400" />

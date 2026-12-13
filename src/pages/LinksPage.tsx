@@ -40,7 +40,7 @@ export function LinksPage() {
           <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">
             CONNECT &amp; PROFILES
           </p>
-          <h1 className="mt-2 font-display text-5xl font-black uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text-primary)] sm:text-7xl md:text-8xl">
+          <h1 className="mt-2 font-display text-[clamp(2.5rem,11vw,6rem)] font-black uppercase leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)]">
             DIGITAL
             <span className="block">PRESENCE</span>
           </h1>
@@ -53,7 +53,7 @@ export function LinksPage() {
               href={row.href}
               target={row.href.startsWith("http") ? "_blank" : undefined}
               rel={row.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="group flex items-center justify-between px-4 py-7 transition-colors duration-200 hover:bg-zinc-900 hover:text-white dark:hover:bg-white dark:hover:text-black sm:px-8 sm:py-9"
+              className="group flex items-center justify-between px-4 py-7 transition-colors duration-200 hover:bg-zinc-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 dark:hover:bg-white dark:hover:text-black dark:focus-visible:ring-white/60 sm:px-8 sm:py-9"
             >
               <div className="flex items-baseline gap-6 sm:gap-10">
                 <span className="font-mono text-xs text-zinc-500 group-hover:text-current/60">
