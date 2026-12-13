@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, ArrowUpRight, Disc3, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Disc3 } from "lucide-react";
 import { siteContent } from "@/data/content";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -156,31 +156,41 @@ export function CurtainsSection() {
 
       {/* 3 Equal Cards */}
       <div className="curtains-grid mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {/* Card 1: Clario Spotlight with Glowing Red Arc */}
+        {/* Card 1: Open Source GitHub Spotlight with Glowing Green Arc */}
         <a
           href={siteContent.curtains.spotlightCard.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[var(--border-hover)] hover:shadow-[0_0_28px_rgba(255,255,255,0.06)]"
+          aria-label={`${siteContent.curtains.spotlightCard.brand} — ${siteContent.curtains.spotlightCard.ctaLabel} (${siteContent.curtains.spotlightCard.footerText})`}
+          className="curtain-card group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.02] hover:border-[#3FB950]/45 hover:shadow-[0_0_28px_rgba(63,185,80,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3FB950]"
         >
-          {/* Glowing Red Arc */}
+          {/* Glowing GitHub Green Arc */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/2 h-52 w-[125%] -translate-x-1/2 rounded-[100%] border-[14px] border-red-500/80 opacity-80 blur-md transition-opacity duration-300 group-hover:opacity-100"
+            className="pointer-events-none absolute -bottom-24 left-1/2 h-52 w-[125%] -translate-x-1/2 rounded-[100%] border-[14px] border-[#2EA043]/80 opacity-80 blur-md transition-opacity duration-300 group-hover:opacity-100"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 left-1/2 h-40 w-full -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(220,38,38,0.28)_0%,transparent_70%)]"
+            className="pointer-events-none absolute -bottom-12 left-1/2 h-40 w-full -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(63,185,80,0.32)_0%,rgba(46,160,67,0.22)_34%,rgba(35,134,54,0.10)_56%,transparent_70%)]"
           />
 
           <div className="relative z-10">
-            <div className="flex items-center gap-2 text-sm font-bold text-red-500">
-              <Sparkles className="h-4 w-4" />
+            <div className="flex items-center gap-2 text-sm font-bold text-[#3FB950]">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="currentColor"
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0"
+              >
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+              </svg>
               <span>{siteContent.curtains.spotlightCard.brand}</span>
             </div>
             <h3 className="mt-4 text-2xl font-bold leading-tight text-[var(--text-primary)]">
               {siteContent.curtains.spotlightCard.headlineRegular}{" "}
-              <span className="block bg-gradient-to-r from-pink-500 to-rose-400 bg-clip-text font-serif font-normal italic text-transparent">
+              <span className="block bg-gradient-to-r from-[#7EE787] to-[#3FB950] bg-clip-text pr-1 font-serif font-normal italic text-transparent">
                 {siteContent.curtains.spotlightCard.headlineItalic}
               </span>
             </h3>

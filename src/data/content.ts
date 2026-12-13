@@ -558,12 +558,12 @@ export const siteContent = {
     headingRegular: "Decoding logic",
     headingItalic: "&& the lyrics",
     spotlightCard: {
-      brand: "Clario",
-      headlineRegular: "Live sessions &",
-      headlineItalic: "AI summaries.",
-      footerText: "clario-blond.vercel.app",
-      ctaLabel: "Explore",
-      href: "https://clario-blond.vercel.app",
+      brand: "Open Source",
+      headlineRegular: "Code, commits &",
+      headlineItalic: "experiments.",
+      footerText: "github.com/virajthukrul0404-stack",
+      ctaLabel: "View GitHub",
+      href: "https://github.com/virajthukrul0404-stack",
     },
     guestbookCard: {
       eyebrow: "VISITORS",
