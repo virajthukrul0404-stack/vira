@@ -62,8 +62,8 @@ export function CTASection() {
   }, [reducedMotion]);
 
   return (
-    <section ref={sectionRef} className="relative py-16 sm:py-24">
-      <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+    <section ref={sectionRef} className="relative py-12 sm:py-24">
+      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center md:gap-8">
         <Link
           to="/contact"
           className="cta-reveal group block focus-visible:outline-none"
@@ -104,7 +104,7 @@ export function CTASection() {
               suppressNextTouchClickRef.current = false;
             }
           }}
-          className="cta-reveal relative h-36 w-36 shrink-0 self-end rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:h-44 sm:w-44 md:self-auto"
+          className="cta-reveal relative h-36 w-36 shrink-0 self-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:h-44 sm:w-44 md:self-auto"
         >
           <LazyInView
             className="h-full w-full"

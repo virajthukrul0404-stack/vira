@@ -183,8 +183,8 @@ export function QuickGlanceSection() {
     : { type: "spring" as const, stiffness: 280, damping: 24, mass: 0.85 };
 
   return (
-    <section ref={sectionRef} className="relative py-16 sm:py-24">
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+    <section ref={sectionRef} className="relative py-12 sm:py-24">
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left Copy */}
         <div className="lg:col-span-6">
           <div className="overflow-hidden font-mono text-[10px] -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
@@ -229,7 +229,7 @@ export function QuickGlanceSection() {
                 step(-1);
               }
             }}
-            className="glance-fan-wrap group relative flex h-[340px] w-full select-none items-center justify-center overflow-x-clip rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:h-[400px]"
+            className="glance-fan-wrap group relative flex h-[310px] w-full select-none items-center justify-center overflow-x-clip rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] sm:h-[400px]"
           >
             {/* Left tilted background card */}
             <button

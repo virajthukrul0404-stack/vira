@@ -77,7 +77,7 @@ export function HeroSection() {
   return (
     <section
       ref={containerRef}
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden pt-20 pb-24"
+      className="relative flex min-h-[92svh] flex-col items-center justify-center overflow-hidden pt-20 pb-20 sm:min-h-[100svh] sm:pb-24"
     >
       {/* Subtle atmospheric center vignette */}
       <div

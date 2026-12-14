@@ -58,7 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <SideStrips />
       <Navbar onOpenCommand={() => setCommandOpen(true)} />
-      <main className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-10 md:px-16 lg:px-20">
+      <main className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-10 md:px-16 lg:px-20">
         {children}
       </main>
       <ScrollHandle />

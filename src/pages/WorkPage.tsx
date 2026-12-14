@@ -48,7 +48,7 @@ export function WorkPage() {
     <PageTransition>
       <div ref={pageRef}>
         {/* Hero */}
-        <section className="relative flex min-h-[75svh] flex-col items-center justify-center pt-20 text-center">
+        <section className="relative flex min-h-[60svh] flex-col items-center justify-center pt-20 text-center sm:min-h-[75svh]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.045),transparent_55%)]"

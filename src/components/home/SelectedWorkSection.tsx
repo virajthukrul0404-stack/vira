@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
 function ProjectMockupCard({ project }: { project: ProjectItem }) {
   return (
     <div
-      className="project-mockup-card group relative overflow-hidden rounded-[28px] p-4 shadow-2xl sm:p-5"
+      className="project-mockup-card group relative overflow-hidden rounded-[24px] p-3.5 shadow-2xl sm:rounded-[28px] sm:p-5"
       style={{ background: project.backdropGradient }}
     >
       <div className="grid grid-cols-12 gap-3">
@@ -40,7 +40,7 @@ function ProjectMockupCard({ project }: { project: ProjectItem }) {
                     className="h-full w-full rounded-xl object-cover"
                   />
                 ) : (
-                  <div className="flex h-36 flex-col justify-between sm:h-40">
+                  <div className="flex h-32 flex-col justify-between sm:h-40">
                     <div className="flex items-center justify-between">
                       <span className="h-1.5 w-8 rounded-full bg-white/20" />
                       <Smartphone className="h-3 w-3 text-zinc-500" />
@@ -68,7 +68,7 @@ function ProjectMockupCard({ project }: { project: ProjectItem }) {
 
         {/* Right laptop/desktop mockup */}
         <div className="col-span-12 sm:col-span-8">
-          <div className="mockup-parallax relative flex h-full min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-[#09090c] p-5 shadow-2xl sm:min-h-[340px]">
+          <div className="mockup-parallax relative flex h-full min-h-[210px] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-[#09090c] p-4 shadow-2xl sm:min-h-[340px] sm:p-5">
             {project.mockups.desktop ? (
               <img
                 src={project.mockups.desktop}
@@ -223,7 +223,7 @@ export function SelectedWorkSection({ showSeeMore = true }: { showSeeMore?: bool
   const activeProject = siteContent.projects[activeIndex] ?? siteContent.projects[0];
 
   return (
-    <section ref={sectionRef} id="work" className="relative py-16 sm:py-24">
+    <section ref={sectionRef} id="work" className="relative py-12 sm:py-24">
       <div className="projects-list-container relative grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Left Sticky Project Details (Desktop) */}
         <div className="hidden lg:col-span-5 lg:block">

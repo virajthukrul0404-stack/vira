@@ -7,7 +7,7 @@ export function Footer() {
   return (
     <footer className="relative pt-4 pb-16">
       {/* Main Footer Card */}
-      <div className="rounded-[28px] border border-[var(--border-subtle)] bg-zinc-100/80 p-7 dark:bg-[#0b0b0e] sm:p-10 md:p-12">
+      <div className="rounded-[24px] border border-[var(--border-subtle)] bg-zinc-100/80 p-6 dark:bg-[#0b0b0e] sm:rounded-[28px] sm:p-10 md:p-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left Signature & Bio */}
           <div className="lg:col-span-4">
@@ -23,7 +23,7 @@ export function Footer() {
           </div>
 
           {/* Right Link Columns */}
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 md:grid-cols-5 lg:col-span-8">
             {siteContent.footer.columns.map((col) => (
               <div key={col.heading}>
                 <h3 className="text-xs font-medium text-zinc-500">
