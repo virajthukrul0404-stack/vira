@@ -95,7 +95,10 @@ export function ContactPages({ mode }: ContactPagesProps) {
             )}
 
             <a
-              href={siteContent.socials[1].href}
+              href={
+                siteContent.socials.find((s) => s.icon === "linkedin")?.href ??
+                "https://linkedin.com/in/virajthukrul"
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="group flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"

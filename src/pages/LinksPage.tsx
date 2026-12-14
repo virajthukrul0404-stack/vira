@@ -4,42 +4,55 @@ import { PageTransition } from "@/components/layout/PageTransition";
 import { CTASection } from "@/components/common/CTASection";
 import { Footer } from "@/components/layout/Footer";
 
-const linkRows = [
+const getSocialHref = (icon: string, fallback: string) =>
+  siteContent.socials.find((s) => s.icon === icon)?.href ?? fallback;
+
+const rawLinkRows = [
   {
-    num: "01",
     label: "GITHUB",
-    href: siteContent.socials[0].href,
+    href: getSocialHref("github", "https://github.com/virajthukrul0404-stack"),
   },
   {
-    num: "02",
     label: "LINKEDIN",
-    href: siteContent.socials[1].href,
+    href: getSocialHref("linkedin", "https://linkedin.com/in/virajthukrul"),
   },
   {
-    num: "03",
+    label: "INSTAGRAM",
+    href: getSocialHref(
+      "instagram",
+      "https://www.instagram.com/thk.viraj?evlk=ZDNlZDc0MzIxNw=="
+    ),
+  },
+  {
+    label: "X (@VIRAJ_THUK64094)",
+    href: getSocialHref("x", "https://x.com/viraj_thuk64094"),
+  },
+  {
     label: "EMAIL",
-    href: siteContent.socials[2].href,
+    href: getSocialHref("mail", `mailto:${siteContent.profile.email}`),
   },
   ...(siteContent.profile.showPhone
     ? [
         {
-          num: "04",
           label: `PHONE (${siteContent.profile.phone})`,
           href: `tel:${siteContent.profile.phone.replace(/\s+/g, "")}`,
         },
       ]
     : []),
   {
-    num: siteContent.profile.showPhone ? "05" : "04",
     label: "CLARIO LIVE",
     href: siteContent.projects[0].liveUrl ?? siteContent.projects[0].repoUrl,
   },
   {
-    num: siteContent.profile.showPhone ? "06" : "05",
     label: "LEGALEASE AI",
     href: siteContent.projects[1].liveUrl ?? siteContent.projects[1].repoUrl,
   },
 ];
+
+const linkRows = rawLinkRows.map((row, idx) => ({
+  ...row,
+  num: String(idx + 1).padStart(2, "0"),
+}));
 
 export function LinksPage() {
   return (

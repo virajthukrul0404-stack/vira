@@ -7,8 +7,6 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  Github,
-  Linkedin,
   Mail,
   MapPin,
   Navigation,
@@ -22,6 +20,7 @@ import { siteContent } from "@/data/content";
 import type { CubeSceneHandle, CubeStatusState } from "@/components/three/CubeScene";
 import { DirectMailBox } from "@/components/common/DirectMailBox";
 import { LazyInView } from "@/components/common/LazyInView";
+import { socialIconMap } from "@/components/common/SocialIcon";
 import { Clock24Hour } from "./Clock24Hour";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -138,14 +137,6 @@ export function BentoGridSection() {
     }
   };
 
-  const socialIconMap = {
-    github: Github,
-    linkedin: Linkedin,
-    mail: Mail,
-    phone: Phone,
-    globe: Mail,
-  } as const;
-
   return (
     <section
       ref={sectionRef}
@@ -219,7 +210,7 @@ export function BentoGridSection() {
             </div>
 
             {/* Social Icons */}
-            <div className="flex items-center justify-center gap-4 pt-2">
+            <div className="flex items-center justify-center gap-2.5 pt-2 sm:gap-3">
               {siteContent.socials.map((item) => {
                 const Icon = socialIconMap[item.icon];
                 return (
@@ -229,6 +220,7 @@ export function BentoGridSection() {
                     target={item.href.startsWith("http") ? "_blank" : undefined}
                     rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                     aria-label={item.label}
+                    title={item.label}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-zinc-500 transition-all duration-200 hover:scale-110 hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-white dark:focus-visible:ring-white/50"
                   >
                     <Icon className="h-4 w-4" />

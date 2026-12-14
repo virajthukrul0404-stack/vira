@@ -1,15 +1,8 @@
 import { Link } from "react-router-dom";
-import { Github, Linkedin, Mail, Phone } from "lucide-react";
 import { siteContent } from "@/data/content";
+import { socialIconMap } from "@/components/common/SocialIcon";
 
 export function Footer() {
-  const iconMap = {
-    github: Github,
-    linkedin: Linkedin,
-    mail: Mail,
-    phone: Phone,
-    globe: Mail,
-  } as const;
 
   return (
     <footer className="relative pt-4 pb-16">
@@ -79,7 +72,7 @@ export function Footer() {
         </p>
         <div className="flex items-center gap-3">
           {siteContent.socials.map((social) => {
-            const Icon = iconMap[social.icon];
+            const Icon = socialIconMap[social.icon];
             return (
               <a
                 key={social.label}
@@ -87,6 +80,7 @@ export function Footer() {
                 target={social.href.startsWith("http") ? "_blank" : undefined}
                 rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 aria-label={social.label}
+                title={social.label}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-zinc-500 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.04] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:text-white"
               >
                 <Icon className="h-3.5 w-3.5" />

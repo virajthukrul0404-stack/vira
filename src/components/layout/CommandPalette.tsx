@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type React from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -11,6 +12,7 @@ import {
   FolderKanban,
   Github,
   Home,
+  Instagram,
   Laptop,
   Link2,
   Linkedin,
@@ -20,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { siteContent } from "@/data/content";
+import { XIcon } from "@/components/common/SocialIcon";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface CommandPaletteProps {
@@ -32,7 +35,7 @@ interface CommandItem {
   group: "Pages" | "Connect" | "Actions";
   label: string;
   hint?: string;
-  icon: typeof Home;
+  icon: React.ComponentType<{ className?: string }>;
   action: () => void;
 }
 
@@ -183,7 +186,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         hint: "External",
         icon: Github,
         action: () => {
-          window.open(siteContent.socials[0].href, "_blank", "noopener,noreferrer");
+          const href =
+            siteContent.socials.find((s) => s.icon === "github")?.href ??
+            "https://github.com/virajthukrul0404-stack";
+          window.open(href, "_blank", "noopener,noreferrer");
           onClose();
         },
       },
@@ -194,7 +200,38 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         hint: "External",
         icon: Linkedin,
         action: () => {
-          window.open(siteContent.socials[1].href, "_blank", "noopener,noreferrer");
+          const href =
+            siteContent.socials.find((s) => s.icon === "linkedin")?.href ??
+            "https://linkedin.com/in/virajthukrul";
+          window.open(href, "_blank", "noopener,noreferrer");
+          onClose();
+        },
+      },
+      {
+        id: "instagram",
+        group: "Connect",
+        label: "Instagram — @thk.viraj",
+        hint: "External",
+        icon: Instagram,
+        action: () => {
+          const href =
+            siteContent.socials.find((s) => s.icon === "instagram")?.href ??
+            "https://www.instagram.com/thk.viraj?evlk=ZDNlZDc0MzIxNw==";
+          window.open(href, "_blank", "noopener,noreferrer");
+          onClose();
+        },
+      },
+      {
+        id: "x",
+        group: "Connect",
+        label: "X — @viraj_thuk64094",
+        hint: "External",
+        icon: XIcon,
+        action: () => {
+          const href =
+            siteContent.socials.find((s) => s.icon === "x")?.href ??
+            "https://x.com/viraj_thuk64094";
+          window.open(href, "_blank", "noopener,noreferrer");
           onClose();
         },
       },

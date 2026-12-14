@@ -1,7 +1,7 @@
 export interface SocialLink {
   label: string;
   href: string;
-  icon: "github" | "linkedin" | "mail" | "phone" | "globe";
+  icon: "github" | "linkedin" | "instagram" | "x" | "mail" | "phone" | "globe";
 }
 
 export interface PhilosophyItem {
@@ -151,6 +151,16 @@ export const siteContent = {
       label: "LinkedIn",
       href: "https://linkedin.com/in/virajthukrul",
       icon: "linkedin",
+    },
+    {
+      label: "Instagram",
+      href: "https://www.instagram.com/thk.viraj?evlk=ZDNlZDc0MzIxNw==",
+      icon: "instagram",
+    },
+    {
+      label: "X",
+      href: "https://x.com/viraj_thuk64094",
+      icon: "x",
     },
     {
       label: "Email",
@@ -893,6 +903,16 @@ export const siteContent = {
           {
             label: "GitHub",
             path: "https://github.com/virajthukrul0404-stack",
+            external: true,
+          },
+          {
+            label: "Instagram",
+            path: "https://www.instagram.com/thk.viraj?evlk=ZDNlZDc0MzIxNw==",
+            external: true,
+          },
+          {
+            label: "X (@viraj_thuk64094)",
+            path: "https://x.com/viraj_thuk64094",
             external: true,
           },
           {
