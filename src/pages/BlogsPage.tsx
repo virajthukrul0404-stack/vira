@@ -67,20 +67,24 @@ export function BlogsPage() {
       <section ref={pageRef} className="pt-32 pb-16 sm:pt-40">
         {/* Hero Header */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <h1 className="blogs-hero-reveal font-display text-5xl font-black uppercase leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)] sm:text-7xl md:text-8xl">
+          <div className="overflow-hidden font-display text-5xl sm:text-7xl md:text-8xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+            <h1 className="blogs-hero-reveal px-[0.08em] pt-[0.12em] pb-[0.24em] font-black uppercase leading-[1.05] tracking-normal text-[var(--text-primary)]">
               {siteContent.blogsPage.heroTitle}
             </h1>
           </div>
-          <div className="mt-4 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <p className="blogs-hero-reveal text-[10px] font-medium uppercase leading-[1.3] tracking-[0.4em] text-zinc-500 sm:text-xs">
-              {siteContent.blogsPage.heroCaps}
-            </p>
+          <div className="mt-4">
+            <div className="overflow-hidden text-[10px] sm:text-xs -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+              <p className="blogs-hero-reveal px-[0.15em] pt-[0.15em] pb-[0.22em] font-medium uppercase leading-[1.3] tracking-[0.4em] text-zinc-500">
+                {siteContent.blogsPage.heroCaps}
+              </p>
+            </div>
           </div>
-          <div className="mt-2 overflow-hidden px-3 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <p className="blogs-hero-reveal bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-1 font-serif text-3xl italic leading-[1.2] text-transparent sm:text-4xl">
-              {siteContent.blogsPage.heroItalic}
-            </p>
+          <div className="mt-2">
+            <div className="overflow-hidden font-serif text-3xl sm:text-4xl -mx-[0.12em] -mt-[0.12em] -mb-[0.24em]">
+              <p className="blogs-hero-reveal bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text px-[0.12em] pt-[0.12em] pb-[0.24em] italic leading-[1.2] text-transparent">
+                {siteContent.blogsPage.heroItalic}
+              </p>
+            </div>
           </div>
         </div>
 

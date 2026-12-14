@@ -102,14 +102,14 @@ export function HeroSection() {
       {/* Giant Name Headline */}
       <h1
         aria-label={siteContent.hero.headline}
-        className="select-none text-center font-display text-[clamp(4.6rem,18vw,16.5rem)] font-black uppercase leading-[1.05] tracking-[-0.045em] text-[var(--text-primary)]"
+        className="select-none text-center font-display text-[clamp(4.6rem,18vw,16.5rem)] font-black uppercase leading-[1.05] tracking-normal text-[var(--text-primary)]"
       >
         {letters.map((char, index) => (
           <span
             key={`${char}-${index}`}
-            className="inline-block overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]"
+            className="inline-block overflow-hidden -mx-[0.04em] -mt-[0.12em] -mb-[0.22em]"
           >
-            <span className="hero-char hero-fade inline-block will-change-transform">
+            <span className="hero-char hero-fade inline-block px-[0.04em] pt-[0.12em] pb-[0.22em] will-change-transform">
               {char}
             </span>
           </span>
@@ -118,15 +118,17 @@ export function HeroSection() {
 
       {/* Wide-Spaced Grey Caps + Italic Serif Tagline */}
       <div className="mt-6 flex flex-col items-center text-center sm:mt-8">
-        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <p className="hero-sub-caps hero-fade text-[10px] font-medium uppercase leading-[1.3] tracking-[0.38em] text-zinc-500 dark:text-zinc-400 sm:text-xs sm:tracking-[0.44em]">
+        <div className="overflow-hidden text-[10px] sm:text-xs -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+          <p className="hero-sub-caps hero-fade px-[0.15em] pt-[0.15em] pb-[0.22em] font-medium uppercase leading-[1.3] tracking-[0.38em] text-zinc-500 dark:text-zinc-400 sm:tracking-[0.44em]">
             {siteContent.hero.subtitleCaps}
           </p>
         </div>
-        <div className="mt-1.5 overflow-hidden px-3 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <p className="hero-sub-italic hero-fade font-serif text-3xl italic leading-[1.2] tracking-tight text-[var(--text-primary)] sm:text-5xl md:text-[3.5rem]">
-            {siteContent.hero.subtitleItalic}
-          </p>
+        <div className="mt-1.5">
+          <div className="overflow-hidden font-serif text-3xl sm:text-5xl md:text-[3.5rem] -mx-[0.12em] -mt-[0.12em] -mb-[0.24em]">
+            <p className="hero-sub-italic hero-fade px-[0.12em] pt-[0.12em] pb-[0.24em] italic leading-[1.2] tracking-tight text-[var(--text-primary)]">
+              {siteContent.hero.subtitleItalic}
+            </p>
+          </div>
         </div>
       </div>
 

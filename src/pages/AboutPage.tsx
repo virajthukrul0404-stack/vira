@@ -130,21 +130,25 @@ export function AboutPage() {
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.045),transparent_55%)]"
           />
 
-          <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <h1 className="about-hero-reveal font-display text-[clamp(3.2rem,13.5vw,11.5rem)] font-black uppercase leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)]">
+          <div className="overflow-hidden font-display text-[clamp(3.2rem,13.5vw,11.5rem)] -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+            <h1 className="about-hero-reveal px-[0.08em] pt-[0.12em] pb-[0.24em] font-black uppercase leading-[1.05] tracking-normal text-[var(--text-primary)]">
               {siteContent.aboutPage.heroTitle}
             </h1>
           </div>
 
-          <div className="mt-6 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <p className="about-hero-reveal text-[10px] font-medium uppercase leading-[1.3] tracking-[0.42em] text-zinc-500 dark:text-zinc-400 sm:text-xs">
-              {siteContent.aboutPage.heroCaps}
-            </p>
+          <div className="mt-6">
+            <div className="overflow-hidden text-[10px] sm:text-xs -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+              <p className="about-hero-reveal px-[0.15em] pt-[0.15em] pb-[0.22em] font-medium uppercase leading-[1.3] tracking-[0.42em] text-zinc-500 dark:text-zinc-400">
+                {siteContent.aboutPage.heroCaps}
+              </p>
+            </div>
           </div>
-          <div className="mt-1.5 overflow-hidden px-3 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <p className="about-hero-reveal font-serif text-3xl italic leading-[1.2] text-[var(--text-primary)] sm:text-5xl">
-              {siteContent.aboutPage.heroItalic}
-            </p>
+          <div className="mt-1.5">
+            <div className="overflow-hidden font-serif text-3xl sm:text-5xl -mx-[0.12em] -mt-[0.12em] -mb-[0.24em]">
+              <p className="about-hero-reveal px-[0.12em] pt-[0.12em] pb-[0.24em] italic leading-[1.2] text-[var(--text-primary)]">
+                {siteContent.aboutPage.heroItalic}
+              </p>
+            </div>
           </div>
 
           <div className="mt-8 overflow-hidden p-1.5">

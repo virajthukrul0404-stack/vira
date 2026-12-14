@@ -42,7 +42,7 @@ export function ContactPages({ mode }: ContactPagesProps) {
             <span>{siteContent.profile.availabilityText}</span>
           </div>
 
-          <h1 className="mt-6 font-display text-5xl font-black uppercase leading-[1.06] tracking-[-0.04em] text-[var(--text-primary)] sm:text-7xl">
+          <h1 className="mt-6 font-display text-5xl font-black uppercase leading-[1.06] tracking-normal text-[var(--text-primary)] sm:text-7xl">
             {mode === "book-call" ? "BOOK A CALL" : "GET IN TOUCH"}
           </h1>
           <p className="mt-2 font-serif text-3xl italic leading-[1.2] text-zinc-500 sm:text-4xl">

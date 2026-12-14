@@ -79,16 +79,18 @@ export function CTASection() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-              <h2 className="cta-heading-reveal font-display text-4xl font-bold leading-[1.08] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[4.5rem]">
+            <div className="overflow-hidden font-display text-4xl sm:text-6xl lg:text-[4.5rem] -mx-[0.08em] -mt-[0.12em] -mb-[0.26em]">
+              <h2 className="cta-heading-reveal px-[0.08em] pt-[0.12em] pb-[0.26em] font-bold leading-[1.08] tracking-tight text-[var(--text-primary)]">
                 {siteContent.cta.headingTop}
               </h2>
             </div>
           </div>
-          <div className="mt-1 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <p className="cta-heading-reveal font-display text-4xl font-bold leading-[1.1] tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-400 sm:text-6xl lg:text-[4.5rem]">
-              {siteContent.cta.headingBottom}
-            </p>
+          <div className="mt-1">
+            <div className="overflow-hidden font-display text-4xl sm:text-6xl lg:text-[4.5rem] -mx-[0.08em] -mt-[0.12em] -mb-[0.26em]">
+              <p className="cta-heading-reveal px-[0.08em] pt-[0.12em] pb-[0.26em] font-bold leading-[1.1] tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-400">
+                {siteContent.cta.headingBottom}
+              </p>
+            </div>
           </div>
         </Link>
 

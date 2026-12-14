@@ -62,7 +62,7 @@ export function LinksPage() {
           <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">
             CONNECT &amp; PROFILES
           </p>
-          <h1 className="mt-2 font-display text-[clamp(2.5rem,11vw,6rem)] font-black uppercase leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)]">
+          <h1 className="mt-2 font-display text-[clamp(2.5rem,11vw,6rem)] font-black uppercase leading-[1.05] tracking-normal text-[var(--text-primary)]">
             DIGITAL
             <span className="block">PRESENCE</span>
           </h1>

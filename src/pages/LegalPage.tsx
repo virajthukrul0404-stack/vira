@@ -52,7 +52,7 @@ export function LegalPage({ type }: LegalPageProps) {
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">
             LEGAL NOTICE
           </p>
-          <h1 className="mt-3 font-display text-4xl font-black uppercase tracking-[-0.04em] text-[var(--text-primary)] sm:text-6xl md:text-7xl">
+          <h1 className="mt-3 font-display text-4xl font-black uppercase tracking-normal text-[var(--text-primary)] sm:text-6xl md:text-7xl">
             {isPrivacy ? "PRIVACY POLICY" : "TERMS & CONDITIONS"}
           </h1>
         </div>

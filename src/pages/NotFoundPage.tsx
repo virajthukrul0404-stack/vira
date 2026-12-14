@@ -9,7 +9,7 @@ export function NotFoundPage() {
         <p className="font-mono text-xs uppercase tracking-[0.35em] text-zinc-500">
           ERROR 404
         </p>
-        <h1 className="mt-3 font-display text-7xl font-black uppercase tracking-[-0.04em] text-[var(--text-primary)] sm:text-9xl">
+        <h1 className="mt-3 font-display text-7xl font-black uppercase tracking-normal text-[var(--text-primary)] sm:text-9xl">
           404
         </h1>
         <p className="mt-2 font-serif text-3xl italic text-zinc-500 sm:text-4xl">

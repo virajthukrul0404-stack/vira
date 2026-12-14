@@ -167,18 +167,20 @@ export function GitHubHeatmap() {
   return (
     <section ref={sectionRef} className="relative py-16 sm:py-24">
       <div className="text-center">
-        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <p className="heatmap-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+        <div className="overflow-hidden font-mono text-[10px] -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+          <p className="heatmap-heading-reveal px-[0.15em] pt-[0.15em] pb-[0.22em] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
             {siteContent.aboutPage.githubSection.eyebrow}
           </p>
         </div>
-        <div className="mt-2 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <h2 className="heatmap-heading-reveal text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl">
-            {siteContent.aboutPage.githubSection.headingRegular}
-          </h2>
+        <div className="mt-2">
+          <div className="overflow-hidden text-3xl sm:text-5xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+            <h2 className="heatmap-heading-reveal px-[0.08em] pt-[0.12em] pb-[0.24em] font-bold leading-[1.15] tracking-tight text-[var(--text-primary)]">
+              {siteContent.aboutPage.githubSection.headingRegular}
+            </h2>
+          </div>
         </div>
-        <div className="overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <p className="heatmap-heading-reveal bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-1 font-serif text-3xl font-normal italic leading-[1.2] text-transparent sm:text-5xl">
+        <div className="overflow-hidden font-serif text-3xl sm:text-5xl -mx-[0.12em] -mt-[0.12em] -mb-[0.24em]">
+          <p className="heatmap-heading-reveal bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text px-[0.12em] pt-[0.12em] pb-[0.24em] font-normal italic leading-[1.2] text-transparent">
             {siteContent.aboutPage.githubSection.headingItalic}
           </p>
         </div>

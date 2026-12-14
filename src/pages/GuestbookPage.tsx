@@ -51,7 +51,7 @@ export function GuestbookPage() {
     <PageTransition>
       <section className="pt-32 pb-16 sm:pt-40">
         <div className="text-center">
-          <h1 className="font-display text-5xl font-black uppercase tracking-[-0.04em] text-[var(--text-primary)] sm:text-7xl md:text-8xl">
+          <h1 className="font-display text-5xl font-black uppercase tracking-normal text-[var(--text-primary)] sm:text-7xl md:text-8xl">
             GUESTBOOK
           </h1>
           <p className="mt-4 text-[10px] font-medium uppercase tracking-[0.4em] text-zinc-500 sm:text-xs">
