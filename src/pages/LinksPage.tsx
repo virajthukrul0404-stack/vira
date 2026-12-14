@@ -24,7 +24,7 @@ const rawLinkRows = [
     ),
   },
   {
-    label: "X (@VIRAJ_THUK64094)",
+    label: "X",
     href: getSocialHref("x", "https://x.com/viraj_thuk64094"),
   },
   {

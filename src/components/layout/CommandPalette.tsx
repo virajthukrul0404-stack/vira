@@ -224,7 +224,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       {
         id: "x",
         group: "Connect",
-        label: "X — @viraj_thuk64094",
+        label: "X",
         hint: "External",
         icon: XIcon,
         action: () => {

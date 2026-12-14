@@ -911,7 +911,7 @@ export const siteContent = {
             external: true,
           },
           {
-            label: "X (@viraj_thuk64094)",
+            label: "X",
             path: "https://x.com/viraj_thuk64094",
             external: true,
           },
