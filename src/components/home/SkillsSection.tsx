@@ -164,18 +164,20 @@ export function SkillsSection() {
 
       {/* Header below flower */}
       <div className="skills-heading-wrap mt-2 relative z-10">
-        <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <p className="skills-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.3em] text-zinc-500 dark:text-zinc-400">
+        <div className="overflow-hidden font-mono text-[10px] -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+          <p className="skills-heading-reveal px-[0.15em] pt-[0.15em] pb-[0.22em] uppercase leading-[1.3] tracking-[0.3em] text-zinc-500 dark:text-zinc-400">
             {siteContent.skills.eyebrow}
           </p>
         </div>
-        <div className="mt-2 overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <h2 className="skills-heading-reveal text-4xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl md:text-6xl">
-            {siteContent.skills.headingRegular}{" "}
-            <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-1.5 font-serif font-normal italic text-transparent drop-shadow-[0_0_24px_rgba(236,72,153,0.35)]">
-              {siteContent.skills.headingItalic}
-            </span>
-          </h2>
+        <div className="mt-2">
+          <div className="overflow-hidden text-4xl sm:text-5xl md:text-6xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+            <h2 className="skills-heading-reveal px-[0.08em] pt-[0.12em] pb-[0.24em] font-bold leading-[1.15] tracking-tight text-[var(--text-primary)]">
+              {siteContent.skills.headingRegular}{" "}
+              <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-2 font-serif font-normal italic text-transparent drop-shadow-[0_0_24px_rgba(236,72,153,0.35)]">
+                {siteContent.skills.headingItalic}
+              </span>
+            </h2>
+          </div>
         </div>
       </div>
 

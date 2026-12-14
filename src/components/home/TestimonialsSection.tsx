@@ -38,18 +38,20 @@ export function TestimonialsSection() {
   return (
     <section ref={sectionRef} className="relative py-16 sm:py-24">
       <div className="text-center">
-        <div className="overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <h2 className="testimonials-heading-reveal text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl">
+        <div className="overflow-hidden text-3xl sm:text-5xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+          <h2 className="testimonials-heading-reveal px-[0.08em] pt-[0.12em] pb-[0.24em] font-bold leading-[1.15] tracking-tight text-[var(--text-primary)]">
             {siteContent.testimonials.headingRegular}{" "}
-            <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-1 font-serif font-normal italic text-transparent">
+            <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text pr-2 font-serif font-normal italic text-transparent">
               {siteContent.testimonials.headingItalic}
             </span>
           </h2>
         </div>
-        <div className="mt-3 overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-          <p className="testimonials-heading-reveal font-serif text-3xl italic leading-[1.2] text-[var(--text-primary)] sm:text-4xl">
-            {siteContent.testimonials.subtitleItalic}
-          </p>
+        <div className="mt-3">
+          <div className="overflow-hidden font-serif text-3xl sm:text-4xl -mx-[0.12em] -mt-[0.12em] -mb-[0.24em]">
+            <p className="testimonials-heading-reveal px-[0.12em] pt-[0.12em] pb-[0.24em] italic leading-[1.2] text-[var(--text-primary)]">
+              {siteContent.testimonials.subtitleItalic}
+            </p>
+          </div>
         </div>
       </div>
     </section>

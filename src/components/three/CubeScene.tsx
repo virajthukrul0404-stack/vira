@@ -530,9 +530,9 @@ function RubiksCubeInner({
     [onStatusChange]
   );
 
-  // Instant logical scramble (22 random outer-face turns, never repeating same face twice)
+  // Instant logical scramble (16 random outer-face turns, never repeating same face twice)
   const applyLogicalScramble = useCallback(
-    (moveCount = 22) => {
+    (moveCount = 16) => {
       const cluster = cubeClusterRef.current;
       const pivot = layerPivotRef.current;
       if (!cluster || !pivot) return;
@@ -700,9 +700,6 @@ function RubiksCubeInner({
       return;
     }
 
-    const totalSpinDuration = 5.0;
-    const slotDuration = totalSpinDuration / movesToUndo.length;
-    const stepDuration = Math.min(0.55, slotDuration);
     const spinTracker = { prev: 0, val: 0 };
 
     const tl = gsap.timeline({
@@ -726,7 +723,7 @@ function RubiksCubeInner({
             {
               opacity: 1,
               scale: 1.18,
-              duration: 0.55,
+              duration: 0.75,
               yoyo: true,
               repeat: 1,
               ease: "power2.out",
@@ -737,49 +734,32 @@ function RubiksCubeInner({
       },
     });
 
-    // Spin the whole cube around itself for 5 seconds while layers solve in motion
-    tl.to(
-      spinTracker,
-      {
-        val: Math.PI * 8,
-        duration: totalSpinDuration,
-        ease: "power2.inOut",
-        onUpdate: () => {
-          const d = spinTracker.val - spinTracker.prev;
-          spinTracker.prev = spinTracker.val;
-          deltaQuat.setFromAxisAngle(idleAxis, d);
-          baseQuatRef.current.premultiply(deltaQuat).normalize();
-        },
-      },
-      0
-    );
-
+    const movesTl = gsap.timeline();
     movesToUndo.forEach((mv, idx) => {
-      const startAt = idx * slotDuration + (slotDuration - stepDuration) * 0.5;
+      const isHalfTurn = Math.abs(mv.angle) > Math.PI * 0.75;
+      const moveDuration = isHalfTurn ? 0.62 : 0.44;
+      const gap = idx === 0 ? 0.15 : 0.06;
       let activeSlice: CubieRecord[] = [];
       const turnProxy = { angle: 0 };
 
-      tl.call(
-        () => {
-          pivot.position.set(0, 0, 0);
-          pivot.rotation.set(0, 0, 0);
-          pivot.updateMatrixWorld();
-          activeSlice = [];
-          for (const rec of cubies) {
-            if (rec.grid[mv.axis] === mv.slice) {
-              activeSlice.push(rec);
-              pivot.attach(rec.group);
-            }
-          }
-        },
-        [],
-        startAt
-      ).to(
+      movesTl.to(
         turnProxy,
         {
           angle: -mv.angle,
-          duration: stepDuration,
-          ease: "power1.inOut",
+          duration: moveDuration,
+          ease: "power2.inOut",
+          onStart: () => {
+            pivot.position.set(0, 0, 0);
+            pivot.rotation.set(0, 0, 0);
+            pivot.updateMatrixWorld();
+            activeSlice = [];
+            for (const rec of cubies) {
+              if (rec.grid[mv.axis] === mv.slice) {
+                activeSlice.push(rec);
+                pivot.attach(rec.group);
+              }
+            }
+          },
           onUpdate: () => {
             pivot.rotation[mv.axis] = turnProxy.angle;
           },
@@ -792,9 +772,29 @@ function RubiksCubeInner({
             pivot.rotation.set(0, 0, 0);
           },
         },
-        startAt
+        `+=${gap}`
       );
     });
+
+    const totalSolveDuration = Math.max(movesTl.duration() + 0.35, 2.4);
+    const spinRevolutions = Math.max(Math.PI * 2, (totalSolveDuration / 8.5) * Math.PI * 3);
+
+    // Gently rotate the whole cube around while layers solve in slow motion
+    tl.to(
+      spinTracker,
+      {
+        val: spinRevolutions,
+        duration: totalSolveDuration,
+        ease: "sine.inOut",
+        onUpdate: () => {
+          const d = spinTracker.val - spinTracker.prev;
+          spinTracker.prev = spinTracker.val;
+          deltaQuat.setFromAxisAngle(idleAxis, d);
+          baseQuatRef.current.premultiply(deltaQuat).normalize();
+        },
+      },
+      0
+    ).add(movesTl, 0);
 
     activeTimelineRef.current = tl;
     invalidate();
@@ -856,7 +856,7 @@ function RubiksCubeInner({
         },
       });
       tl.to(fadeState, { opacityScale: 0.25, duration: 0.2, ease: "power2.in" })
-        .call(() => applyLogicalScramble(22))
+        .call(() => applyLogicalScramble(16))
         .to(fadeState, { opacityScale: 1, duration: 0.2, ease: "power2.out" });
       activeTimelineRef.current = tl;
       invalidate();
@@ -962,7 +962,7 @@ function RubiksCubeInner({
         () => {
           if (!scrambledApplied) {
             scrambledApplied = true;
-            applyLogicalScramble(22);
+            applyLogicalScramble(16);
           }
         },
         [],
@@ -1254,7 +1254,10 @@ function RubiksCubeInner({
       onDraggingChange(false);
 
       // Detect 4 quick taps on the cube itself to trigger auto-solve spin
-      if (e.type === "pointerup" && prevMode === "layer-pending") {
+      if (
+        e.type === "pointerup" &&
+        (prevMode === "layer-pending" || prevMode === "cube")
+      ) {
         const now = performance.now();
         const dist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
         if (dist < 8) {

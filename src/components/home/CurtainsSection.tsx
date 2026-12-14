@@ -338,7 +338,7 @@ export function CurtainsSection() {
             </div>
             <h3 className="mt-4 text-2xl font-bold leading-tight text-[var(--text-primary)]">
               {siteContent.curtains.spotlightCard.headlineRegular}{" "}
-              <span className="block bg-gradient-to-r from-[#7EE787] to-[#3FB950] bg-clip-text pr-1 font-serif font-normal italic text-transparent">
+              <span className="block bg-gradient-to-r from-[#7EE787] to-[#3FB950] bg-clip-text pr-2 font-serif font-normal italic text-transparent">
                 {siteContent.curtains.spotlightCard.headlineItalic}
               </span>
             </h3>
@@ -366,7 +366,7 @@ export function CurtainsSection() {
             </p>
             <h3 className="mt-3 text-2xl font-bold leading-tight text-[var(--text-primary)] sm:text-3xl">
               {siteContent.curtains.guestbookCard.headingRegular}
-              <span className="block bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text font-serif font-normal italic text-transparent">
+              <span className="block bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-2 font-serif font-normal italic text-transparent">
                 {siteContent.curtains.guestbookCard.headingItalic}
               </span>
             </h3>

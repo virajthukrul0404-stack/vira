@@ -168,18 +168,20 @@ export function AboutPage() {
         {/* The Journey Timeline */}
         <section className="about-journey-section relative py-16 sm:py-24">
           <div className="text-center">
-            <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-              <p className="about-journey-heading font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+            <div className="overflow-hidden font-mono text-[10px] -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+              <p className="about-journey-heading px-[0.15em] pt-[0.15em] pb-[0.22em] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
                 {siteContent.aboutPage.journeyEyebrow}
               </p>
             </div>
-            <div className="mt-2 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-              <h2 className="about-journey-heading text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl">
-                {siteContent.aboutPage.journeyHeadingRegular}
-              </h2>
+            <div className="mt-2">
+              <div className="overflow-hidden text-3xl sm:text-5xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+                <h2 className="about-journey-heading px-[0.08em] pt-[0.12em] pb-[0.24em] font-bold leading-[1.15] tracking-tight text-[var(--text-primary)]">
+                  {siteContent.aboutPage.journeyHeadingRegular}
+                </h2>
+              </div>
             </div>
-            <div className="overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-              <p className="about-journey-heading bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text font-serif text-3xl font-normal italic leading-[1.2] text-transparent sm:text-5xl">
+            <div className="overflow-hidden font-serif text-3xl sm:text-5xl -mx-[0.12em] -mt-[0.12em] -mb-[0.24em]">
+              <p className="about-journey-heading bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text px-[0.12em] pt-[0.12em] pb-[0.24em] font-normal italic leading-[1.2] text-transparent">
                 {siteContent.aboutPage.journeyHeadingItalic}
               </p>
             </div>
@@ -283,18 +285,20 @@ export function AboutPage() {
         {/* Certifications (Separate Compact Segments) */}
         <section className="relative py-12 sm:py-16">
           <div className="text-center">
-            <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-              <p className="font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+            <div className="overflow-hidden font-mono text-[10px] -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+              <p className="px-[0.15em] pt-[0.15em] pb-[0.22em] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
                 {siteContent.aboutPage.certificationsSection.eyebrow}
               </p>
             </div>
-            <div className="mt-2 overflow-hidden px-2 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-              <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                {siteContent.aboutPage.certificationsSection.headingRegular}{" "}
-                <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 bg-clip-text pr-1 font-serif font-normal italic text-transparent">
-                  {siteContent.aboutPage.certificationsSection.headingItalic}
-                </span>
-              </h2>
+            <div className="mt-2">
+              <div className="overflow-hidden text-3xl sm:text-4xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+                <h2 className="px-[0.08em] pt-[0.12em] pb-[0.24em] font-bold leading-[1.15] tracking-tight text-[var(--text-primary)]">
+                  {siteContent.aboutPage.certificationsSection.headingRegular}{" "}
+                  <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 bg-clip-text pr-2 font-serif font-normal italic text-transparent">
+                    {siteContent.aboutPage.certificationsSection.headingItalic}
+                  </span>
+                </h2>
+              </div>
             </div>
           </div>
 

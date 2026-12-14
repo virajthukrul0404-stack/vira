@@ -187,18 +187,20 @@ export function QuickGlanceSection() {
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
         {/* Left Copy */}
         <div className="lg:col-span-6">
-          <div className="overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <p className="glance-heading-reveal font-mono text-[10px] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
+          <div className="overflow-hidden font-mono text-[10px] -mx-[0.15em] -mt-[0.15em] -mb-[0.22em]">
+            <p className="glance-heading-reveal px-[0.15em] pt-[0.15em] pb-[0.22em] uppercase leading-[1.3] tracking-[0.28em] text-zinc-500">
               {siteContent.quickGlance.eyebrow}
             </p>
           </div>
-          <div className="mt-3 overflow-hidden px-1 pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-            <h2 className="glance-heading-reveal text-3xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-5xl">
-              {siteContent.quickGlance.headingRegular}{" "}
-              <span className="bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-1 font-serif font-normal italic text-transparent drop-shadow-[0_0_22px_rgba(244,63,94,0.32)]">
-                {siteContent.quickGlance.headingItalic}
-              </span>
-            </h2>
+          <div className="mt-3">
+            <div className="overflow-hidden text-3xl sm:text-5xl -mx-[0.08em] -mt-[0.12em] -mb-[0.24em]">
+              <h2 className="glance-heading-reveal px-[0.08em] pt-[0.12em] pb-[0.24em] font-bold leading-[1.15] tracking-tight text-[var(--text-primary)]">
+                {siteContent.quickGlance.headingRegular}{" "}
+                <span className="bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-2 font-serif font-normal italic text-transparent drop-shadow-[0_0_22px_rgba(244,63,94,0.32)]">
+                  {siteContent.quickGlance.headingItalic}
+                </span>
+              </h2>
+            </div>
           </div>
 
           <div className="mt-6 space-y-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-[15px]">

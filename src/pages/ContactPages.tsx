@@ -68,7 +68,7 @@ export function ContactPages({ mode }: ContactPagesProps) {
                 <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                   EMAIL DIRECTLY
                 </div>
-                <div className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)] sm:text-base">
+                <div className="mt-1 [overflow-wrap:anywhere] text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                   {siteContent.profile.email}
                 </div>
               </div>
@@ -87,7 +87,7 @@ export function ContactPages({ mode }: ContactPagesProps) {
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                     PHONE / CALL
                   </div>
-                  <div className="mt-1 truncate font-mono text-sm font-semibold text-[var(--text-primary)] sm:text-base">
+                  <div className="mt-1 [overflow-wrap:anywhere] font-mono text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                     {siteContent.profile.phone}
                   </div>
                 </div>
@@ -111,7 +111,7 @@ export function ContactPages({ mode }: ContactPagesProps) {
                 <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                   LINKEDIN
                 </div>
-                <div className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)] sm:text-base">
+                <div className="mt-1 [overflow-wrap:anywhere] text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                   linkedin.com/in/virajthukrul
                 </div>
               </div>

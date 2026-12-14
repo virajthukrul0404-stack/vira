@@ -521,7 +521,7 @@ export function BentoGridSection() {
             <div className="flex flex-col items-end text-right lg:pl-28">
               <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 {siteContent.bento.ventureCard.headingRegular}{" "}
-                <span className="bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-1 font-serif text-3xl font-normal italic text-transparent sm:text-4xl">
+                <span className="bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 bg-clip-text pr-2 font-serif text-3xl font-normal italic text-transparent sm:text-4xl">
                   {siteContent.bento.ventureCard.headingItalic}
                 </span>
               </h2>

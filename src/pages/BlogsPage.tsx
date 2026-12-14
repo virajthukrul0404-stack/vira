@@ -117,10 +117,12 @@ export function BlogsPage() {
                 </div>
 
                 {/* Title & Summary */}
-                <div className="mt-4 overflow-hidden pt-[0.12em] pb-[0.18em] -mt-[0.12em] -mb-[0.18em]">
-                  <h2 className="text-2xl font-bold leading-[1.2] tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                    {post.title}
-                  </h2>
+                <div className="mt-4">
+                  <div className="overflow-hidden text-2xl sm:text-3xl -mx-[0.06em] -mt-[0.12em] -mb-[0.22em]">
+                    <h2 className="px-[0.06em] pt-[0.12em] pb-[0.22em] font-bold leading-[1.2] tracking-tight text-[var(--text-primary)]">
+                      {post.title}
+                    </h2>
+                  </div>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-[15px]">
                   {post.excerpt}

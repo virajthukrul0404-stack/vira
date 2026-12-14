@@ -145,7 +145,20 @@ function DottedGlobe({
     };
   }, [dotTexture]);
 
-  const { outlinePositions, landPositions } = useMemo(() => {
+  const { spherePositions, outlinePositions, landPositions } = useMemo(() => {
+    const sphereRadius = GLOBE_RADIUS - 0.004;
+    const sphereSamples = 2400;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const sphere = new Float32Array(sphereSamples * 3);
+    for (let i = 0; i < sphereSamples; i++) {
+      const y = 1 - (i / (sphereSamples - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+      sphere[i * 3] = Math.cos(theta) * r * sphereRadius;
+      sphere[i * 3 + 1] = y * sphereRadius;
+      sphere[i * 3 + 2] = Math.sin(theta) * r * sphereRadius;
+    }
+
     const outlineScale = (GLOBE_RADIUS + 0.004) / 1000;
     const landScale = GLOBE_RADIUS / 1000;
 
@@ -160,6 +173,7 @@ function DottedGlobe({
     }
 
     return {
+      spherePositions: sphere,
       outlinePositions: outline,
       landPositions: land,
     };
@@ -295,7 +309,29 @@ function DottedGlobe({
         />
       </mesh>
 
-      {/* Dotted landmass fill (no ocean dots) */}
+      {/* Full-sphere base grid dots (keeps oceans & full globe visibly dotted) */}
+      <points>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={spherePositions.length / 3}
+            array={spherePositions}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.024}
+          map={dotTexture}
+          alphaTest={0.05}
+          color="#a1a1aa"
+          transparent
+          opacity={0.26}
+          sizeAttenuation
+          depthWrite={false}
+        />
+      </points>
+
+      {/* Dotted landmass fill */}
       <points>
         <bufferGeometry>
           <bufferAttribute
@@ -306,12 +342,12 @@ function DottedGlobe({
           />
         </bufferGeometry>
         <pointsMaterial
-          size={0.036}
+          size={0.038}
           map={dotTexture}
           alphaTest={0.05}
-          color="#d4d4d8"
+          color="#e4e4e7"
           transparent
-          opacity={0.46}
+          opacity={0.58}
           sizeAttenuation
           depthWrite={false}
         />

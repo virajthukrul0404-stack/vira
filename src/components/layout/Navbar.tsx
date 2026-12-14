@@ -87,9 +87,13 @@ export function Navbar({ onOpenCommand }: NavbarProps) {
           to="/"
           className="pointer-events-auto group flex items-center gap-3.5 rounded-full py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          <span className="font-serif text-xl font-bold italic tracking-tight text-[var(--text-primary)] transition-transform duration-300 group-hover:scale-105 sm:text-2xl">
-            {siteContent.profile.monogram}
-          </span>
+          <img
+            src="/assets/logo-v.png"
+            alt={siteContent.profile.fullName}
+            width={34}
+            height={23}
+            className="h-5 w-auto select-none invert transition-transform duration-300 group-hover:scale-105 dark:invert-0 sm:h-[22px]"
+          />
           <span className="hidden h-5 w-px bg-[var(--border-subtle)] sm:block" />
           <div className="hidden items-center gap-2 sm:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.85)] animate-pulse-dot" />
